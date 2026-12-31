@@ -1,8 +1,9 @@
 # MoraCore UI
 
 MoraCore is a visual redesign of the public [LGLTeam Android Mod Menu](https://github.com/LGLTeam/Android-Mod-Menu).
-Version 1.3.0 recreates the supplied landscape mock-up: avatar sidebar, status header, main feature card,
-large character card, advanced settings and information cards.
+The menu recreates the supplied landscape mock-up: avatar sidebar, status header, main feature card,
+large character card, advanced settings and information cards. Version 1.4.0 uses the supplied
+character artwork in the large card and for the floating icon.
 
 ![MoraCore preview](Docs/MoraCore-preview.png)
 
@@ -58,5 +59,6 @@ This regenerates `app/src/main/jni/Menu/MoraAssets.hpp`, `MoraSpec.java` and `Do
 - Icons: [Material Design Icons](https://pictogrammers.com/library/mdi/) (`@mdi/js`), Apache-2.0.
 - Lettering baked into the art: Bangers and Be Vietnam Pro (SIL Open Font License), downloaded by the
   builder.
-- Character art was generated with AI (AI Horde, MeinaMix model) from a description of the reference
-  character. Replace the two files in `tools/moracore/art/` to use your own artwork.
+- Large character artwork (`portrait.png`, also used for the floating icon) was supplied by the project
+  owner. The sidebar chibi (`chibi.png`) was generated with AI (AI Horde, MeinaMix model). Replace either
+  file in `tools/moracore/art/` to change the artwork.

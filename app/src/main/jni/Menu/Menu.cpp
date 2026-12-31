@@ -4,7 +4,7 @@
 #include <cstring>
 
 void Init(JNIEnv *env, jobject thiz, jobject ctx, jobject title, jobject subtitle) {
-    setText(env, title, OBFUSCATE("<b>MoraCore</b> Mod Menu <font color='#C084FC'>v1.3.0</font>"));
+    setText(env, title, OBFUSCATE("<b>MoraCore</b> Mod Menu <font color='#C084FC'>v1.4.0</font>"));
     setText(env, subtitle, OBFUSCATE("MoraCore - Stronger Together ♡"));
 }
 

@@ -47,7 +47,6 @@ PURPLE = (168, 85, 247)
 PURPLE_DEEP = (109, 40, 217)
 PURPLE_SOFT = (216, 180, 254)
 GOLD = (248, 212, 119)
-PORTRAIT_SHIFT = 0.12  # fraction of the portrait card width
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -365,45 +364,41 @@ def draw_portrait(canvas, portrait, icons) -> None:
     radius = p(spec.VALUES["CARD_RADIUS"])
     glow_outline(canvas, rect_px, radius, PURPLE, p(3), p(6), 190)
     w, h = rect_px[2] - rect_px[0], rect_px[3] - rect_px[1]
-    # Shift the character left (like the reference) and melt the right edge into a purple glow,
-    # leaving room for the brand lettering.
-    shift = int(w * PORTRAIT_SHIFT)
-    art = vgradient((w, h), (58, 24, 108, 255), (22, 10, 44, 255))
-    art.alpha_composite(radial((w, h), (w * 0.82, h * 0.45), w * 0.45, (150, 70, 240), 120))
-    figure = cover(portrait, (w, h), focus=(0.5, 0.22))
-    ramp = Image.new("L", (w, h), 255)
+    # The artwork already has its own neon doodles, so it is shown whole: scaled to the card height,
+    # anchored left. The space on the right continues the artwork's edge as a soft blur.
+    figure_w = int(round(portrait.width * h / portrait.height))
+    figure = portrait.resize((figure_w, h), Image.LANCZOS)
+    art = vgradient((w, h), (34, 14, 64, 255), (16, 7, 32, 255))
+    if figure_w < w:
+        strip = portrait.crop((int(portrait.width * 0.82), 0, portrait.width, portrait.height))
+        strip = strip.resize((w - figure_w + p(40), h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(p(14)))
+        strip = ImageChops.multiply(strip.convert("RGB"), Image.new("RGB", strip.size, (200, 190, 220))).convert("RGBA")
+        art.alpha_composite(strip, (figure_w - p(40), 0))
+    art.alpha_composite(radial((w, h), (w * 0.86, h * 0.62), w * 0.38, (150, 70, 240), 70))
+    ramp = Image.new("L", figure.size, 255)
     rd = ImageDraw.Draw(ramp)
-    edge = int(w * 0.28)
+    edge = p(14)
     for x in range(edge):
-        rd.line([(w - edge + x, 0), (w - edge + x, h)], fill=int(255 * (1 - x / edge) ** 1.4))
+        rd.line([(figure_w - edge + x, 0), (figure_w - edge + x, h)], fill=int(255 * (1 - x / edge)))
     figure.putalpha(ImageChops.multiply(figure.getchannel("A"), ramp))
-    art.alpha_composite(figure, (-shift, 0))
-    # Brand side shading.
-    shade = hgradient((w, h), (20, 8, 40, 0), (20, 8, 40, 150))
+    art.alpha_composite(figure, (0, 0))
+    # Darken the lower right so the lettering stays readable.
+    shade = radial((w, h), (w * 0.84, h * 0.84), w * 0.34, (12, 5, 24), 150)
     art.alpha_composite(shade)
-    vignette = vgradient((w, h), (15, 6, 30, 0), (15, 6, 30, 110))
-    art.alpha_composite(vignette)
     layer = blank(canvas.size)
     layer.alpha_composite(art, rect_px[:2])
     paste_masked(canvas, layer, rounded_mask(canvas.size, rect_px, radius))
 
     x0, y0, x1, y1 = rect
-    neon_stroke(canvas, [icons["crown"]], (x0 + 14, y0 + 12, x0 + 62, y0 + 60), stroke=1.3, blur=7)
-    neon_stroke(canvas, [icons["heart"]], (x1 - 66, y0 + 70, x1 - 26, y0 + 110), stroke=1.4, blur=7)
-    neon_stroke(canvas, CAT_DOODLE, (x1 - 58, y1 - 52, x1 - 18, y1 - 12), stroke=1.3, blur=5)
-    sparkle(canvas, icons, (x1 - 74, y0 + 34), 16)
-    sparkle(canvas, icons, (x0 + 80, y0 + 22), 8, PURPLE_SOFT)
-    sparkle(canvas, icons, (x1 - 20, y0 + 150), 8, PURPLE_SOFT)
-
     brand = text_layer([("MORA", (255, 255, 255, 255)), ("CORE", (192, 120, 255, 255))],
-                       font("Bangers-Regular.ttf", 46), spacing=p(1.2))
+                       font("Bangers-Regular.ttf", 38), spacing=p(1.1))
     brand = skew(brand, -0.18)
     brand = with_glow(brand, PURPLE, p(5), strength=1.4, pad=p(10))
-    canvas.alpha_composite(brand, (p(x1 - 16) - brand.width + p(10), p(y1 - 112)))
-    sub = text_layer([("MOD MENU", (205, 165, 255, 255))], font("Bangers-Regular.ttf", 22), spacing=p(2.4))
+    canvas.alpha_composite(brand, (p(x1 - 12) - brand.width + p(10), p(y1 - 86)))
+    sub = text_layer([("MOD MENU", (205, 165, 255, 255))], font("Bangers-Regular.ttf", 19), spacing=p(2.2))
     sub = skew(sub, -0.18)
     sub = with_glow(sub, PURPLE, p(3), strength=1.1, pad=p(6))
-    canvas.alpha_composite(sub, (p(x1 - 70) - sub.width + p(6), p(y1 - 66)))
+    canvas.alpha_composite(sub, (p(x1 - 20) - sub.width + p(6), p(y1 - 44)))
     ImageDraw.Draw(canvas).rounded_rectangle(rect_px, radius=radius, outline=(139, 92, 246, 255), width=p(1.8))
 
 
@@ -500,11 +495,16 @@ def build_nav_glow() -> Image.Image:
     return img.resize((p(w_u, S), p(h_u, S)), Image.LANCZOS)
 
 
-def build_orb(chibi) -> Image.Image:
+def build_orb(source, center=(0.47, 0.46), size=0.58) -> Image.Image:
+    """Round floating icon cut from the face of the portrait artwork."""
     n = 192
     big = n * 2
     img = blank((big, big))
-    face = cover(chibi, (big, big), focus=(0.5, 0.16))
+    side = int(min(source.width, source.height) * size)
+    cx, cy = int(source.width * center[0]), int(source.height * center[1])
+    left = max(0, min(source.width - side, cx - side // 2))
+    top = max(0, min(source.height - side, cy - side // 2))
+    face = source.crop((left, top, left + side, top + side)).resize((big, big), Image.LANCZOS)
     ring = Image.new("L", (big, big), 0)
     ImageDraw.Draw(ring).ellipse((14, 14, big - 14, big - 14), fill=255)
     paste_masked(img, face, ring)
@@ -630,7 +630,7 @@ def build_preview(background: Image.Image, icon_images: dict[str, Image.Image], 
     put_text("Enjoy your game! ♡", rx["SIDE_FOOTER_SUB"], v["TEXT_SIDE_SUB"], (170, 156, 196), "Regular")
 
     put_icon("star", rx["HEADER_STAR"], PURPLE)
-    put_text("MoraCore Mod Menu v1.3.0", rx["HEADER_TITLE"], v["TEXT_HEADER"], (255, 255, 255), "Bold")
+    put_text("MoraCore Mod Menu v1.4.0", rx["HEADER_TITLE"], v["TEXT_HEADER"], (255, 255, 255), "Bold")
     x0, y0, x1, y1 = box(rx["FPS_DOT"], scale)
     draw.ellipse((x0, y0, x1, y1), fill=(66, 232, 154))
     put_text("FPS: 60", rx["FPS_TEXT"], v["TEXT_CHIP"], (232, 222, 250), "SemiBold")
@@ -681,7 +681,7 @@ def build_preview(background: Image.Image, icon_images: dict[str, Image.Image], 
 
     put_icon("shield", rx["INFO_TAB_ICON"], (255, 255, 255))
     put_text("Thông Tin", rx["INFO_TAB_TEXT"], v["TEXT_TAB"], (255, 255, 255), "Bold")
-    rows = [("version", "Phiên bản:", "v1.3.0"), ("author", "Tác giả:", "MoraCore Team"),
+    rows = [("version", "Phiên bản:", "v1.4.0"), ("author", "Tác giả:", "MoraCore Team"),
             ("status", "Trạng thái:", "● Đã sẵn sàng")]
     for i, (icon, label, value) in enumerate(rows):
         ry = v["INFO_ROW_Y0"] + i * v["INFO_ROW_H"]
@@ -710,11 +710,11 @@ def main() -> None:
     fetch_fonts()
     icons = json.loads((HERE / "icons.json").read_text())
     chibi = purple_lift(Image.open(HERE / "art/chibi.png").convert("RGBA"))
-    portrait = purple_lift(Image.open(HERE / "art/portrait.png").convert("RGBA"))
+    portrait = Image.open(HERE / "art/portrait.png").convert("RGBA")
 
     background = build_background(chibi, portrait, icons)
     nav_glow = build_nav_glow()
-    orb = build_orb(chibi)
+    orb = build_orb(portrait)
     icon_pngs = build_icons(icons)
 
     assets = {
