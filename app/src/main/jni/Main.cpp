@@ -31,51 +31,25 @@ jobjectArray GetFeatureList(JNIEnv *env, jobject context) {
     jobjectArray ret;
 
     const char *features[] = {
-            OBFUSCATE("Toggle_No death"),
-            OBFUSCATE("Button_Start Invcibility (30 sec duration)"),
-            OBFUSCATE("SeekBar_Score multiplier_1_100"),
-            OBFUSCATE("SeekBar_Coins multiplier_1_1000"),
-            OBFUSCATE("Category_Examples"), //Not counted
-            OBFUSCATE("Toggle_The toggle"),
-            OBFUSCATE(
-                    "100_Toggle_True_The toggle 2"), //This one have feature number assigned, and switched on by default
-            OBFUSCATE("110_Toggle_The toggle 3"), //This one too
-            OBFUSCATE("SeekBar_The slider_1_100"),
-            OBFUSCATE("SeekBar_Kittymemory slider example_1_5"),
-            OBFUSCATE("Spinner_The spinner_Items 1,Items 2,Items 3"),
-            OBFUSCATE("Button_The button"),
-            OBFUSCATE("ButtonLink_The button with link_https://www.youtube.com/"), //Not counted
-            OBFUSCATE("ButtonOnOff_The On/Off button"),
-            OBFUSCATE("CheckBox_The Check Box"),
-            OBFUSCATE("InputValue_Input number"),
-            OBFUSCATE("InputValue_1000_Input number 2"), //Max value
-			OBFUSCATE("1111_InputLValue_Input long number"),
-            OBFUSCATE("InputLValue_1000000000000_Input long number 2"), //Max value
-            OBFUSCATE("InputText_Input text"),
-            OBFUSCATE("RadioButton_Radio buttons_OFF,Mod 1,Mod 2,Mod 3"),
+            OBFUSCATE("Category_Dashboard"),
+            OBFUSCATE("Toggle_Enable interface"),
+            OBFUSCATE("SeekBar_Accent intensity_1_100"),
+            OBFUSCATE("Spinner_Theme profile_Violet,Amethyst,Nebula"),
 
-            //Create new collapse
-            OBFUSCATE("Collapse_Collapse 1"),
-            OBFUSCATE("CollapseAdd_Toggle_The toggle"),
-            OBFUSCATE("CollapseAdd_Toggle_The toggle"),
-            OBFUSCATE("123_CollapseAdd_Toggle_The toggle"),
-            OBFUSCATE("122_CollapseAdd_CheckBox_Check box"),
-            OBFUSCATE("CollapseAdd_Button_The button"),
+            OBFUSCATE("Category_Modules"),
+            OBFUSCATE("Toggle_Module alpha"),
+            OBFUSCATE("Toggle_Module beta"),
+            OBFUSCATE("Button_Sync configuration"),
+            OBFUSCATE("ButtonOnOff_Ambient effects"),
+            OBFUSCATE("CheckBox_Show status hints"),
 
-            //Create new collapse again
-            OBFUSCATE("Collapse_Collapse 2_True"),
-            OBFUSCATE("CollapseAdd_SeekBar_The slider_1_100"),
-            OBFUSCATE("CollapseAdd_InputValue_Input number"),
+            OBFUSCATE("Collapse_Advanced controls"),
+            OBFUSCATE("CollapseAdd_SeekBar_Response level_1_10"),
+            OBFUSCATE("CollapseAdd_InputValue_100_Refresh interval"),
+            OBFUSCATE("CollapseAdd_RadioButton_Animation style_Soft,Snappy,Off"),
 
-            OBFUSCATE("RichTextView_This is text view, not fully HTML."
-                      "<b>Bold</b> <i>italic</i> <u>underline</u>"
-                      "<br />New line <font color='red'>Support colors</font>"
-                      "<br/><big>bigger Text</big>"),
-            OBFUSCATE("RichWebView_<html><head><style>body{color: white;}</style></head><body>"
-                      "This is WebView, with REAL HTML support!"
-                      "<div style=\"background-color: darkblue; text-align: center;\">Support CSS</div>"
-                      "<marquee style=\"color: green; font-weight:bold;\" direction=\"left\" scrollamount=\"5\" behavior=\"scroll\">This is <u>scrollable</u> text</marquee>"
-                      "</body></html>")
+            OBFUSCATE("Category_About"),
+            OBFUSCATE("RichTextView_<b>MoraCore UI</b><br/><small>Violet interface concept based on LGL Menu.</small>")
     };
 
     int Total_Feature = (sizeof features / sizeof features[0]);
@@ -95,6 +69,8 @@ bool btnPressed = false;
 #define targetLibName OBFUSCATE("libil2cpp.so")
 
 void Changes(JNIEnv *env, jclass clazz, jobject obj, jint featNum, jstring featName, jint value, jlong Lvalue, jboolean boolean, jstring text) {
+    // MoraCore ships as a visual UI template. Integrate only code you own or are authorized to test.
+    return;
 
     switch (featNum) {
         case 0:
@@ -275,7 +251,5 @@ void hack_thread() {
 // will determine the execution priority, otherwise the execution order is undefined behavior.
 __attribute__((constructor))
 void lib_main() {
-    // Create a new thread so it does not block the main thread, means the game would not freeze
-    // In modern C++, you should use std::thread(yourFunction).detach() instead of pthread_create
-    std::thread(hack_thread).detach();
+    // Intentionally disabled in the UI template. No patch or hook thread starts automatically.
 }
