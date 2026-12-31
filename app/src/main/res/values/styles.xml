@@ -4,4 +4,9 @@
         <!-- Customize your theme here. -->
         <item name="android:background">@color/backgroundColor</item>
     </style>
+
+    <!-- Standalone test screen: dark and fullscreen so the overlay looks like it does in game. -->
+    <style name="MoraCoreTestTheme" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/backgroundColor</item>
+    </style>
 </resources>

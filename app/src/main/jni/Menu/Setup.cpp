@@ -16,6 +16,8 @@ int RegisterMenu(JNIEnv *env) {
                                                    "()[Ljava/lang/String;"),                                                          reinterpret_cast<void *>(SettingsList)},
             {OBFUSCATE("GetFeatureList"),  OBFUSCATE(
                                                    "()[Ljava/lang/String;"),                                                          reinterpret_cast<void *>(GetFeatureList)},
+            {OBFUSCATE("Asset"),           OBFUSCATE(
+                                                   "(Ljava/lang/String;)[B"),                                                         reinterpret_cast<void *>(Asset)},
     };
 
     jclass clazz = env->FindClass(OBFUSCATE("com/android/support/Menu"));

@@ -13,6 +13,7 @@
         android:supportsRtl="true"
         >
         <activity android:name="com.android.support.MainActivity"
+            android:theme="@style/MoraCoreTestTheme"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -13,6 +13,8 @@ jstring IconWebViewData(JNIEnv *env, jobject thiz);
 
 jobjectArray SettingsList(JNIEnv *env, jobject activityObject);
 
+jbyteArray Asset(JNIEnv *env, jobject thiz, jstring name);
+
 jobjectArray GetFeatureList(JNIEnv *env, jobject context);
 
 void Changes(JNIEnv *env, jclass clazz, jobject obj,

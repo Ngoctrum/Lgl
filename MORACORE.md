@@ -1,40 +1,62 @@
-# MoraCore UI skin
+# MoraCore UI
 
-MoraCore is a visual redesign of the public [LGLTeam Android Mod Menu](https://github.com/LGLTeam/Android-Mod-Menu), inspired by the supplied violet artwork.
+MoraCore is a visual redesign of the public [LGLTeam Android Mod Menu](https://github.com/LGLTeam/Android-Mod-Menu).
+Version 1.3.0 recreates the supplied landscape mock-up: avatar sidebar, status header, main feature card,
+large character card, advanced settings and information cards.
 
-## What changed
+![MoraCore preview](Docs/MoraCore-preview.png)
 
-- Landscape dashboard matching the supplied 1024 × 608 composition
-- Left identity rail with logo, character portrait, navigation, and profile footer
-- Top status bar, main feature card, large character card, advanced controls, and information card
-- Original vector chibi character with cat-ear hood, silver hair, violet eyes, crown, and hair clip
-- Working Home, Settings, Theme, About, and Minimize navigation
-- Violet/black glass surfaces, diagonal accents, rounded borders, and neon highlights
-- Responsive outer dimensions that stay inside the current display
-- Native `Changes(...)` callback remains a no-op and the hook thread does not start. This version is a safe UI template only.
+## How it is built
 
-## Main customization points
+- `MoraPanel.java` builds the open menu. Every position comes from `MoraSpec` in design units on a
+  1000 × 480 canvas, so the layout scales evenly on any screen.
+- Static art (panels, glows, tabs, logo, avatars) is one baked background. Interactive parts (navigation,
+  toggles, sliders, texts, FPS and ping) are normal Android views drawn on top.
+- `Menu.java` handles the floating window. It gives the window an explicit size when the menu opens and
+  fits it to the current screen, also after rotation (`Launcher.onConfigurationChanged`).
+- Images are embedded in the native library (`MoraAssets.hpp`, read through the JNI method `Asset`).
+  The menu uses no app resources, so it still works when the dex and `.so` are injected into a game.
 
-- Palette and dimensions: `app/src/main/java/com/android/support/Menu.java`
-- Header copy and settings list: `app/src/main/jni/Menu/Menu.cpp`
-- Demo control list: `app/src/main/jni/Main.cpp`
-- Floating icon: `app/src/main/res/drawable/ic_moracore_orb.xml`
-- Character artwork: `app/src/main/res/drawable/ic_moracore_character.xml`
-- Static design preview: `Docs/MoraCore-preview.svg`
+### v1.3.0 layout fix
 
-## Verified build
+The v1.2.0 window used `WRAP_CONTENT`. Android first measures such windows at about 320 dp, and the old
+`RelativeLayout` root shrank the menu to that width without reporting it, so columns and text collapsed on
+phones. The window now has an explicit size and the root is a `FrameLayout`.
 
-The debug APK was built successfully with:
+## Customizing
 
-- Java 17
-- Gradle 8.13
-- Android Gradle Plugin 8.11.2
-- Android SDK 36
-- Android NDK 27.0.12077973
-- ARMv7 and ARM64 ABIs
+| What | Where |
+| --- | --- |
+| Feature list (`Type_Title\|Description\|icon`) | `app/src/main/jni/Main.cpp` |
+| Settings list, header title, tagline | `app/src/main/jni/Menu/Menu.cpp` |
+| Layout positions and text sizes | `tools/moracore/spec.py` |
+| Avatars | `tools/moracore/art/chibi.png`, `tools/moracore/art/portrait.png` |
+| Ping host (TCP connect time, header chip) | `PING_HOST` in `Menu.java` |
 
-APK output: `app/build/outputs/apk/debug/app-debug.apk`
+Feature names must not contain `_`. Available icons: crown, bolt, crosshair, eyeoff, star, rocket, tune,
+palette, sun, shield, version, author, status, home, settings, info, heart.
 
-## License
+After changing `spec.py` or the art, rebuild the generated files:
 
-This derivative remains under GNU GPL-3.0. Keep `LICENSE`, source availability, attribution, and GPL notices when redistributing it.
+```
+uv run --with pillow --with cairosvg python tools/moracore/build_assets.py
+```
+
+This regenerates `app/src/main/jni/Menu/MoraAssets.hpp`, `MoraSpec.java` and `Docs/MoraCore-preview.png`.
+
+## Behaviour
+
+- Toggles, the opacity slider and the size slider work. The demo features are UI only: the native
+  `Changes(...)` callback is a no-op and the hook thread does not start.
+- FPS counts UI frames while the menu is open. Ping measures a TCP connection to `1.1.1.1:443` every
+  4 seconds while the menu is open; no data is sent.
+- Tap **Thoát** to minimize, hold it to close the menu.
+
+## Credits and licenses
+
+- Base project: LGL Android Mod Menu, GNU GPL-3.0. This derivative stays under GPL-3.0.
+- Icons: [Material Design Icons](https://pictogrammers.com/library/mdi/) (`@mdi/js`), Apache-2.0.
+- Lettering baked into the art: Bangers and Be Vietnam Pro (SIL Open Font License), downloaded by the
+  builder.
+- Character art was generated with AI (AI Horde, MeinaMix model) from a description of the reference
+  character. Replace the two files in `tools/moracore/art/` to use your own artwork.

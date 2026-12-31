@@ -1,9 +1,29 @@
 #include "Includes/obfuscate.h"
 #include "Menu/Menu.hpp"
+#include "Menu/MoraAssets.hpp"
+#include <cstring>
 
 void Init(JNIEnv *env, jobject thiz, jobject ctx, jobject title, jobject subtitle) {
-    setText(env, title, OBFUSCATE("<font color='#A855F7'>★</font>&nbsp;&nbsp;<b>MoraCore Mod Menu v1.2.0</b>"));
-    setText(env, subtitle, OBFUSCATE("<font color='#42E89A'>●</font>&nbsp; Sẵn sàng"));
+    setText(env, title, OBFUSCATE("<b>MoraCore</b> Mod Menu <font color='#C084FC'>v1.3.0</font>"));
+    setText(env, subtitle, OBFUSCATE("MoraCore - Stronger Together ♡"));
+}
+
+// Images used by the Java UI are embedded in the library (see tools/moracore/build_assets.py)
+// so the menu keeps working when the dex and .so are injected into another APK.
+jbyteArray Asset(JNIEnv *env, jobject thiz, jstring name) {
+    if (name == nullptr) return nullptr;
+    const char *key = env->GetStringUTFChars(name, nullptr);
+    jbyteArray result = nullptr;
+    for (const MoraAsset &asset : kMoraAssets) {
+        if (strcmp(asset.name, key) == 0) {
+            result = env->NewByteArray(static_cast<jsize>(asset.size));
+            env->SetByteArrayRegion(result, 0, static_cast<jsize>(asset.size),
+                                    reinterpret_cast<const jbyte *>(asset.data));
+            break;
+        }
+    }
+    env->ReleaseStringUTFChars(name, key);
+    return result;
 }
 
 jstring Icon(JNIEnv *env, jobject thiz) {
@@ -34,9 +54,8 @@ jobjectArray SettingsList(JNIEnv *env, jobject activityObject) {
 
     const char *features[] = {
             OBFUSCATE("Category_Cài đặt menu"),
-            OBFUSCATE("-1_Toggle_<b>Lưu tùy chọn</b><br/><small><font color='#A99DBD'>Khôi phục thiết lập khi mở lại</font></small>"),
-            OBFUSCATE("-3_Toggle_<b>Tự động co giãn</b><br/><small><font color='#A99DBD'>Điều chỉnh chiều cao danh sách</font></small>"),
-            OBFUSCATE("-6_Button_<font color='#D8B4FE'>Quay lại trang chủ</font>"),
+            OBFUSCATE("-1_Toggle_Lưu tùy chọn|Khôi phục thiết lập khi mở lại|version"),
+            OBFUSCATE("-6_Button_Quay lại trang chủ|Về danh sách tính năng chính|home"),
     };
 
     int Total_Feature = (sizeof features /

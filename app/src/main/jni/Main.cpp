@@ -30,12 +30,14 @@ int scoreMul = 1, coinsMul = 1;
 jobjectArray GetFeatureList(JNIEnv *env, jobject context) {
     jobjectArray ret;
 
+    // Format: Type_Title|Description|icon (no "_" in names). Icons: crown, bolt, crosshair, eyeoff, star,
+    // rocket, tune, palette, sun, shield, version, author, status, home, settings, info, heart.
     const char *features[] = {
-            OBFUSCATE("Toggle_<font color='#F8D477'>♛</font>&nbsp;&nbsp;<b>Bất Tử</b><br/><small><font color='#A99DBD'>Không bị chết trong game</font></small>"),
-            OBFUSCATE("Toggle_<font color='#F8D477'>ϟ</font>&nbsp;&nbsp;<b>Siêu Tốc</b><br/><small><font color='#A99DBD'>Di chuyển nhanh hơn</font></small>"),
-            OBFUSCATE("Toggle_<font color='#C26CFF'>⊕</font>&nbsp;&nbsp;<b>Aim Trợ Lực</b><br/><small><font color='#A99DBD'>Hỗ trợ ngắm chuẩn hơn</font></small>"),
-            OBFUSCATE("Toggle_<font color='#C26CFF'>◈</font>&nbsp;&nbsp;<b>Ẩn Người Chơi</b><br/><small><font color='#A99DBD'>Ẩn người chơi khác</font></small>"),
-            OBFUSCATE("Toggle_<font color='#C26CFF'>★</font>&nbsp;&nbsp;<b>Tăng Damage</b><br/><small><font color='#A99DBD'>Gây nhiều sát thương hơn</font></small>")
+            OBFUSCATE("Toggle_True_Bất Tử|Không bị chết trong game|crown"),
+            OBFUSCATE("Toggle_True_Siêu Tốc|Di chuyển nhanh hơn|bolt"),
+            OBFUSCATE("Toggle_True_Aim Trợ Lực|Hỗ trợ ngắm chuẩn hơn|crosshair"),
+            OBFUSCATE("Toggle_True_Ẩn Người Chơi|Ẩn người chơi khác|eyeoff"),
+            OBFUSCATE("Toggle_True_Tăng Damage|Gây nhiều sát thương hơn|star"),
     };
 
     int Total_Feature = (sizeof features / sizeof features[0]);
