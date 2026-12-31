@@ -31,25 +31,24 @@ jobjectArray GetFeatureList(JNIEnv *env, jobject context) {
     jobjectArray ret;
 
     const char *features[] = {
-            OBFUSCATE("Category_Dashboard"),
-            OBFUSCATE("Toggle_Enable interface"),
+            OBFUSCATE("Category_Main controls"),
+            OBFUSCATE("Toggle_<b>Focus mode</b><br/><small><font color='#A99DBD'>Keep important controls visible</font></small>"),
+            OBFUSCATE("Toggle_<b>Quick panel</b><br/><small><font color='#A99DBD'>Open the interface with one tap</font></small>"),
+            OBFUSCATE("Toggle_<b>Status hints</b><br/><small><font color='#A99DBD'>Show concise feedback messages</font></small>"),
+
+            OBFUSCATE("Category_Appearance"),
+            OBFUSCATE("SeekBar_Panel opacity_20_100"),
             OBFUSCATE("SeekBar_Accent intensity_1_100"),
             OBFUSCATE("Spinner_Theme profile_Violet,Amethyst,Nebula"),
+            OBFUSCATE("ButtonOnOff_Ambient glow"),
 
-            OBFUSCATE("Category_Modules"),
-            OBFUSCATE("Toggle_Module alpha"),
-            OBFUSCATE("Toggle_Module beta"),
-            OBFUSCATE("Button_Sync configuration"),
-            OBFUSCATE("ButtonOnOff_Ambient effects"),
-            OBFUSCATE("CheckBox_Show status hints"),
-
-            OBFUSCATE("Collapse_Advanced controls"),
-            OBFUSCATE("CollapseAdd_SeekBar_Response level_1_10"),
+            OBFUSCATE("Collapse_Advanced customization"),
+            OBFUSCATE("CollapseAdd_SeekBar_Animation speed_1_10"),
             OBFUSCATE("CollapseAdd_InputValue_100_Refresh interval"),
-            OBFUSCATE("CollapseAdd_RadioButton_Animation style_Soft,Snappy,Off"),
+            OBFUSCATE("CollapseAdd_RadioButton_Motion style_Soft,Snappy,Off"),
 
-            OBFUSCATE("Category_About"),
-            OBFUSCATE("RichTextView_<b>MoraCore UI</b><br/><small>Violet interface concept based on LGL Menu.</small>")
+            OBFUSCATE("Category_Actions"),
+            OBFUSCATE("Button_Apply interface profile")
     };
 
     int Total_Feature = (sizeof features / sizeof features[0]);

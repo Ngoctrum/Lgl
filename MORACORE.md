@@ -4,11 +4,13 @@ MoraCore is a visual redesign of the public [LGLTeam Android Mod Menu](https://g
 
 ## What changed
 
+- Vertical 360 dp touch layout that stays distinct from desktop-style ImGui panels
 - Violet/black glass panel with rounded corners and a thin glow border
-- New fox-orb floating icon in `res/drawable/ic_moracore_orb.xml`
-- Branded header, status pill, compact settings action, and balanced footer
-- Card-style toggles, sliders, selectors, inputs, collapsible groups, and buttons
-- New neutral controls that demonstrate every important UI state
+- Original MoraCore fox hero, crown artwork, and floating orb
+- Three working tabs: Home, Style, and About
+- Branded header, live interface state, hero banner, and balanced footer
+- Card-style toggles with descriptions, sliders, selectors, inputs, and collapsible groups
+- Responsive width that fits narrow phone screens
 - Removed the startup advertisement dialog and toast
 - Native `Changes(...)` callback is intentionally a no-op and the hook thread does not start. This version is a safe UI template only.
 
@@ -18,6 +20,7 @@ MoraCore is a visual redesign of the public [LGLTeam Android Mod Menu](https://g
 - Header copy and settings list: `app/src/main/jni/Menu/Menu.cpp`
 - Demo control list: `app/src/main/jni/Main.cpp`
 - Floating icon: `app/src/main/res/drawable/ic_moracore_orb.xml`
+- Hero mascot: `app/src/main/res/drawable/ic_moracore_hero.xml`
 - Static design preview: `Docs/MoraCore-preview.svg`
 
 ## Verified build
@@ -25,7 +28,7 @@ MoraCore is a visual redesign of the public [LGLTeam Android Mod Menu](https://g
 The debug APK was built successfully with:
 
 - Java 17
-- Gradle 8.14.9
+- Gradle 8.13
 - Android Gradle Plugin 8.11.2
 - Android SDK 36
 - Android NDK 27.0.12077973

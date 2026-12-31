@@ -81,10 +81,10 @@ public class Menu {
     int MENU_FEATURE_BG_COLOR = Color.TRANSPARENT;
     int CARD_COLOR = Color.parseColor("#D9231742");
     int CARD_STROKE = Color.parseColor("#665B3B8A");
-    int MENU_WIDTH = 336;
-    int MENU_HEIGHT = 350;
+    int MENU_WIDTH = 360;
+    int MENU_HEIGHT = 330;
     int POS_X = 12;
-    int POS_Y = 92;
+    int POS_Y = 36;
 
     float MENU_CORNER = 24f;
     int ICON_SIZE = 56;
@@ -103,7 +103,7 @@ public class Menu {
     //********************************************************************//
 
     RelativeLayout mCollapsed, mRootContainer;
-    LinearLayout mExpanded, mods, mSettings, mCollapse;
+    LinearLayout mExpanded, mods, mSettings, mAbout, mCollapse;
     LinearLayout.LayoutParams scrlLLExpanded, scrlLL;
     WindowManager mWindowManager;
     WindowManager.LayoutParams vmParams;
@@ -144,7 +144,8 @@ public class Menu {
         mExpanded.setVisibility(View.GONE);
         mExpanded.setOrientation(LinearLayout.VERTICAL);
         mExpanded.setPadding(dp(1), dp(1), dp(1), dp(1));
-        mExpanded.setLayoutParams(new LinearLayout.LayoutParams(dp(MENU_WIDTH), WRAP_CONTENT));
+        int maxPanelWidth = context.getResources().getDisplayMetrics().widthPixels - dp(20);
+        mExpanded.setLayoutParams(new LinearLayout.LayoutParams(Math.min(dp(MENU_WIDTH), maxPanelWidth), WRAP_CONTENT));
         mExpanded.setBackground(gradientBackground(MENU_BG_COLOR, MENU_BG_END, MENU_CORNER, PRIMARY_DARK, 1));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             mExpanded.setElevation(dp(18));
@@ -204,18 +205,8 @@ public class Menu {
 
             @Override
             public void onClick(View v) {
-                try {
-                    settingsOpen = !settingsOpen;
-                    if (settingsOpen) {
-                        scrollView.removeView(mods);
-                        scrollView.addView(mSettings);
-                        scrollView.scrollTo(0, 0);
-                    } else {
-                        scrollView.removeView(mSettings);
-                        scrollView.addView(mods);
-                    }
-                } catch (IllegalStateException ignored) {
-                }
+                settingsOpen = !settingsOpen;
+                showPanel(settingsOpen ? mSettings : mods);
             }
         });
 
@@ -224,6 +215,16 @@ public class Menu {
         mSettings.setOrientation(LinearLayout.VERTICAL);
         mSettings.setPadding(dp(8), dp(4), dp(8), dp(8));
         featureList(SettingsList(), mSettings);
+
+        //********** About panel **********
+        mAbout = new LinearLayout(context);
+        mAbout.setOrientation(LinearLayout.VERTICAL);
+        mAbout.setPadding(dp(8), dp(4), dp(8), dp(8));
+        Category(mAbout, "MoraCore system");
+        addInfoCard(mAbout, "✦", "MoraCore UI", "Vertical edition • v1.1.0");
+        addInfoCard(mAbout, "✓", "Interface status", "Ready • UI template mode");
+        addInfoCard(mAbout, "◇", "Original base", "LGL Android Mod Menu • GPL-3.0");
+        TextView(mAbout, "A compact vertical interface designed for touch screens. Native patches and the automatic hook thread remain disabled.");
 
         //********** MoraCore brand header **********
         RelativeLayout titleText = new RelativeLayout(context);
@@ -267,6 +268,101 @@ public class Menu {
         subTitleParams.setMargins(dp(14), 0, dp(14), dp(10));
         subTitle.setLayoutParams(subTitleParams);
         subTitle.setBackground(roundedBackground(Color.parseColor("#8F20133C"), 10, CARD_STROKE, 1));
+
+        //********** Vertical hero banner **********
+        RelativeLayout heroBanner = new RelativeLayout(context);
+        LinearLayout.LayoutParams heroParams = new LinearLayout.LayoutParams(MATCH_PARENT, dp(122));
+        heroParams.setMargins(dp(14), 0, dp(14), dp(10));
+        heroBanner.setLayoutParams(heroParams);
+        heroBanner.setPadding(dp(16), dp(14), dp(10), dp(12));
+        heroBanner.setBackground(gradientBackground(Color.parseColor("#F02D1558"), Color.parseColor("#F0160D2E"), 18, PRIMARY, 1));
+
+        ImageView heroArt = new ImageView(context);
+        heroArt.setId(View.generateViewId());
+        heroArt.setImageResource(R.drawable.ic_moracore_hero);
+        heroArt.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        RelativeLayout.LayoutParams heroArtParams = new RelativeLayout.LayoutParams(dp(118), dp(118));
+        heroArtParams.addRule(ALIGN_PARENT_RIGHT);
+        heroArtParams.addRule(RelativeLayout.CENTER_VERTICAL);
+        heroArt.setLayoutParams(heroArtParams);
+
+        TextView heroKicker = new TextView(context);
+        heroKicker.setId(View.generateViewId());
+        heroKicker.setText("✦  VIOLET SYSTEM");
+        heroKicker.setTextColor(PRIMARY_SOFT);
+        heroKicker.setTextSize(9.0f);
+        heroKicker.setTypeface(Typeface.DEFAULT_BOLD);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) heroKicker.setLetterSpacing(0.12f);
+        RelativeLayout.LayoutParams kickerParams = new RelativeLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
+        kickerParams.addRule(ALIGN_PARENT_LEFT);
+        kickerParams.setMargins(0, dp(2), 0, 0);
+        heroKicker.setLayoutParams(kickerParams);
+
+        TextView heroTitle = new TextView(context);
+        heroTitle.setId(View.generateViewId());
+        heroTitle.setText("Your control.\nYour style.");
+        heroTitle.setTextColor(Color.WHITE);
+        heroTitle.setTextSize(20.0f);
+        heroTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        heroTitle.setLineSpacing(0, 0.92f);
+        RelativeLayout.LayoutParams heroTitleParams = new RelativeLayout.LayoutParams(dp(190), WRAP_CONTENT);
+        heroTitleParams.addRule(RelativeLayout.BELOW, heroKicker.getId());
+        heroTitleParams.setMargins(0, dp(5), 0, 0);
+        heroTitle.setLayoutParams(heroTitleParams);
+
+        TextView heroStatus = new TextView(context);
+        heroStatus.setText("●  READY   •   v1.1");
+        heroStatus.setTextColor(Color.parseColor("#DCC8FF"));
+        heroStatus.setTextSize(9.0f);
+        heroStatus.setGravity(Gravity.CENTER);
+        RelativeLayout.LayoutParams heroStatusParams = new RelativeLayout.LayoutParams(dp(118), dp(25));
+        heroStatusParams.addRule(ALIGN_PARENT_LEFT);
+        heroStatusParams.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+        heroStatus.setLayoutParams(heroStatusParams);
+        heroStatus.setBackground(roundedBackground(Color.parseColor("#99211640"), 9, CARD_STROKE, 1));
+
+        heroBanner.addView(heroKicker);
+        heroBanner.addView(heroTitle);
+        heroBanner.addView(heroStatus);
+        heroBanner.addView(heroArt);
+
+        //********** Touch-first tab navigation **********
+        LinearLayout navigation = new LinearLayout(context);
+        navigation.setOrientation(LinearLayout.HORIZONTAL);
+        navigation.setPadding(dp(4), dp(4), dp(4), dp(4));
+        LinearLayout.LayoutParams navigationParams = new LinearLayout.LayoutParams(MATCH_PARENT, dp(48));
+        navigationParams.setMargins(dp(14), 0, dp(14), dp(8));
+        navigation.setLayoutParams(navigationParams);
+        navigation.setBackground(roundedBackground(Color.parseColor("#99160E29"), 15, CARD_STROKE, 1));
+
+        final TextView homeTab = createNavigationTab("⌂  Home", true);
+        final TextView styleTab = createNavigationTab("✦  Style", false);
+        final TextView aboutTab = createNavigationTab("ⓘ  About", false);
+        final TextView[] tabs = new TextView[]{homeTab, styleTab, aboutTab};
+        homeTab.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showPanel(mods);
+                selectNavigationTab(tabs, 0);
+            }
+        });
+        styleTab.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showPanel(mSettings);
+                selectNavigationTab(tabs, 1);
+            }
+        });
+        aboutTab.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showPanel(mAbout);
+                selectNavigationTab(tabs, 2);
+            }
+        });
+        navigation.addView(homeTab);
+        navigation.addView(styleTab);
+        navigation.addView(aboutTab);
 
         //********** Feature list **********
         scrollView = new ScrollView(context);
@@ -349,6 +445,8 @@ public class Menu {
         titleText.addView(settings);
         mExpanded.addView(titleText);
         mExpanded.addView(subTitle);
+        mExpanded.addView(heroBanner);
+        mExpanded.addView(navigation);
         scrollView.addView(mods);
         mExpanded.addView(scrollView);
         relativeLayout.addView(hideBtn);
@@ -591,12 +689,12 @@ public class Menu {
         } catch (NullPointerException ex) {
             Log.d(TAG, String.valueOf(ex));
         }
-        switchR.setText(featName);
+        switchR.setText(Html.fromHtml(featName));
         switchR.setTextColor(TEXT_COLOR_2);
-        switchR.setTextSize(13.0f);
+        switchR.setTextSize(12.0f);
         switchR.setGravity(Gravity.CENTER_VERTICAL);
-        switchR.setMinHeight(dp(54));
-        switchR.setPadding(dp(14), dp(6), dp(12), dp(6));
+        switchR.setMinHeight(dp(62));
+        switchR.setPadding(dp(14), dp(7), dp(12), dp(7));
         LinearLayout.LayoutParams switchParams = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
         switchParams.setMargins(0, dp(4), 0, dp(4));
         switchR.setLayoutParams(switchParams);
@@ -682,8 +780,7 @@ public class Menu {
                 switch (featNum) {
 
                     case -6:
-                        scrollView.removeView(mSettings);
-                        scrollView.addView(mods);
+                        showPanel(mods);
                         break;
                     case -100:
                         stopChecking = true;
@@ -1212,6 +1309,87 @@ public class Menu {
         wView.setPadding(0, 5, 0, 5);
         wView.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
         linLayout.addView(wView);
+    }
+
+    private TextView createNavigationTab(String label, boolean active) {
+        TextView tab = new TextView(getContext);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, MATCH_PARENT, 1.0f);
+        params.setMargins(dp(2), 0, dp(2), 0);
+        tab.setLayoutParams(params);
+        tab.setText(label);
+        tab.setGravity(Gravity.CENTER);
+        tab.setTextSize(10.0f);
+        tab.setTypeface(Typeface.DEFAULT_BOLD);
+        tab.setTextColor(active ? Color.WHITE : TEXT_MUTED);
+        tab.setBackground(active
+                ? gradientBackground(PRIMARY, PRIMARY_DARK, 11, PRIMARY_SOFT, 1)
+                : roundedBackground(Color.TRANSPARENT, 11, Color.TRANSPARENT, 0));
+        return tab;
+    }
+
+    private void selectNavigationTab(TextView[] tabs, int selected) {
+        for (int i = 0; i < tabs.length; i++) {
+            boolean active = i == selected;
+            tabs[i].setTextColor(active ? Color.WHITE : TEXT_MUTED);
+            tabs[i].setBackground(active
+                    ? gradientBackground(PRIMARY, PRIMARY_DARK, 11, PRIMARY_SOFT, 1)
+                    : roundedBackground(Color.TRANSPARENT, 11, Color.TRANSPARENT, 0));
+        }
+    }
+
+    private void showPanel(LinearLayout panel) {
+        if (scrollView == null || panel == null) return;
+        try {
+            scrollView.removeAllViews();
+            if (panel.getParent() != null) ((ViewGroup) panel.getParent()).removeView(panel);
+            scrollView.addView(panel);
+            scrollView.scrollTo(0, 0);
+        } catch (IllegalStateException ignored) {
+        }
+    }
+
+    private void addInfoCard(LinearLayout parent, String icon, String title, String detail) {
+        LinearLayout card = new LinearLayout(getContext);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(12), dp(9), dp(12), dp(9));
+        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(MATCH_PARENT, dp(62));
+        cardParams.setMargins(0, dp(4), 0, dp(4));
+        card.setLayoutParams(cardParams);
+        card.setBackground(roundedBackground(CARD_COLOR, 14, CARD_STROKE, 1));
+
+        TextView iconView = new TextView(getContext);
+        iconView.setText(icon);
+        iconView.setTextColor(PRIMARY_SOFT);
+        iconView.setTextSize(19.0f);
+        iconView.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(40), dp(40));
+        iconView.setLayoutParams(iconParams);
+        iconView.setBackground(gradientBackground(Color.parseColor("#B83A1D70"), Color.parseColor("#B820123D"), 12, PRIMARY_DARK, 1));
+
+        LinearLayout copy = new LinearLayout(getContext);
+        copy.setOrientation(LinearLayout.VERTICAL);
+        copy.setGravity(Gravity.CENTER_VERTICAL);
+        copy.setPadding(dp(11), 0, 0, 0);
+        copy.setLayoutParams(new LinearLayout.LayoutParams(0, MATCH_PARENT, 1.0f));
+
+        TextView titleView = new TextView(getContext);
+        titleView.setText(title);
+        titleView.setTextColor(TEXT_COLOR_2);
+        titleView.setTextSize(12.0f);
+        titleView.setTypeface(Typeface.DEFAULT_BOLD);
+
+        TextView detailView = new TextView(getContext);
+        detailView.setText(detail);
+        detailView.setTextColor(TEXT_MUTED);
+        detailView.setTextSize(9.5f);
+        detailView.setPadding(0, dp(3), 0, 0);
+
+        copy.addView(titleView);
+        copy.addView(detailView);
+        card.addView(iconView);
+        card.addView(copy);
+        parent.addView(card);
     }
 
     private GradientDrawable roundedBackground(int color, float radiusDp, int strokeColor, int strokeWidthDp) {
