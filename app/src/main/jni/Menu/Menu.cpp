@@ -2,8 +2,8 @@
 #include "Menu/Menu.hpp"
 
 void Init(JNIEnv *env, jobject thiz, jobject ctx, jobject title, jobject subtitle) {
-    setText(env, title, OBFUSCATE("MORA<font color='#A855F7'>CORE</font>"));
-    setText(env, subtitle, OBFUSCATE("<font color='#42E89A'>●</font>&nbsp;&nbsp; VERTICAL UI&nbsp;&nbsp; • &nbsp;&nbsp;v1.1.0"));
+    setText(env, title, OBFUSCATE("<font color='#A855F7'>★</font>&nbsp;&nbsp;<b>MoraCore Mod Menu v1.2.0</b>"));
+    setText(env, subtitle, OBFUSCATE("<font color='#42E89A'>●</font>&nbsp; Sẵn sàng"));
 }
 
 jstring Icon(JNIEnv *env, jobject thiz) {
@@ -33,11 +33,10 @@ jobjectArray SettingsList(JNIEnv *env, jobject activityObject) {
     jobjectArray ret;
 
     const char *features[] = {
-            OBFUSCATE("Category_Style preferences"),
-            OBFUSCATE("-1_Toggle_<b>Remember preferences</b><br/><small><font color='#A99DBD'>Restore your UI choices on launch</font></small>"),
-            OBFUSCATE("-3_Toggle_<b>Auto-size panel</b><br/><small><font color='#A99DBD'>Adapt the list height to its content</font></small>"),
-            OBFUSCATE("Category_Navigation"),
-            OBFUSCATE("-6_Button_<font color='#D8B4FE'>Return to home</font>"),
+            OBFUSCATE("Category_Cài đặt menu"),
+            OBFUSCATE("-1_Toggle_<b>Lưu tùy chọn</b><br/><small><font color='#A99DBD'>Khôi phục thiết lập khi mở lại</font></small>"),
+            OBFUSCATE("-3_Toggle_<b>Tự động co giãn</b><br/><small><font color='#A99DBD'>Điều chỉnh chiều cao danh sách</font></small>"),
+            OBFUSCATE("-6_Button_<font color='#D8B4FE'>Quay lại trang chủ</font>"),
     };
 
     int Total_Feature = (sizeof features /

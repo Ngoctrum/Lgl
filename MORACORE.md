@@ -4,15 +4,14 @@ MoraCore is a visual redesign of the public [LGLTeam Android Mod Menu](https://g
 
 ## What changed
 
-- Vertical 360 dp touch layout that stays distinct from desktop-style ImGui panels
-- Violet/black glass panel with rounded corners and a thin glow border
-- Original MoraCore fox hero, crown artwork, and floating orb
-- Three working tabs: Home, Style, and About
-- Branded header, live interface state, hero banner, and balanced footer
-- Card-style toggles with descriptions, sliders, selectors, inputs, and collapsible groups
-- Responsive width that fits narrow phone screens
-- Removed the startup advertisement dialog and toast
-- Native `Changes(...)` callback is intentionally a no-op and the hook thread does not start. This version is a safe UI template only.
+- Landscape dashboard matching the supplied 1024 × 608 composition
+- Left identity rail with logo, character portrait, navigation, and profile footer
+- Top status bar, main feature card, large character card, advanced controls, and information card
+- Original vector chibi character with cat-ear hood, silver hair, violet eyes, crown, and hair clip
+- Working Home, Settings, Theme, About, and Minimize navigation
+- Violet/black glass surfaces, diagonal accents, rounded borders, and neon highlights
+- Responsive outer dimensions that stay inside the current display
+- Native `Changes(...)` callback remains a no-op and the hook thread does not start. This version is a safe UI template only.
 
 ## Main customization points
 
@@ -20,7 +19,7 @@ MoraCore is a visual redesign of the public [LGLTeam Android Mod Menu](https://g
 - Header copy and settings list: `app/src/main/jni/Menu/Menu.cpp`
 - Demo control list: `app/src/main/jni/Main.cpp`
 - Floating icon: `app/src/main/res/drawable/ic_moracore_orb.xml`
-- Hero mascot: `app/src/main/res/drawable/ic_moracore_hero.xml`
+- Character artwork: `app/src/main/res/drawable/ic_moracore_character.xml`
 - Static design preview: `Docs/MoraCore-preview.svg`
 
 ## Verified build
