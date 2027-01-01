@@ -4,7 +4,7 @@
 #include <cstring>
 
 void Init(JNIEnv *env, jobject thiz, jobject ctx, jobject title, jobject subtitle) {
-    setText(env, title, OBFUSCATE("<b>MoraCore</b> Mod Menu <font color='#C084FC'>v1.4.0</font>"));
+    setText(env, title, OBFUSCATE("<b>MoraCore</b> Mod Menu <font color='#C084FC'>v1.5.0</font>"));
     setText(env, subtitle, OBFUSCATE("MoraCore - Stronger Together ♡"));
 }
 
@@ -56,6 +56,8 @@ jobjectArray SettingsList(JNIEnv *env, jobject activityObject) {
             OBFUSCATE("Category_Cài đặt menu"),
             OBFUSCATE("-1_Toggle_Lưu tùy chọn|Khôi phục thiết lập khi mở lại|version"),
             OBFUSCATE("-6_Button_Quay lại trang chủ|Về danh sách tính năng chính|home"),
+            OBFUSCATE("Category_Tài khoản"),
+            OBFUSCATE("-7_Button_Đăng xuất|Thoát tài khoản hiện tại|exit"),
     };
 
     int Total_Feature = (sizeof features /

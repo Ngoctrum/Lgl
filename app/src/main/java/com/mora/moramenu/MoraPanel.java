@@ -1,6 +1,6 @@
 //Please don't replace listeners with lambda!
 
-package com.android.support;
+package com.mora.moramenu;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
@@ -67,7 +67,7 @@ final class MoraPanel extends FrameLayout {
         void sizeChanged(float scale);
     }
 
-    static final String VERSION = "v1.4.0";
+    static final String VERSION = "v1.5.0";
     static final int SECTION_HOME = 0;
     static final int SECTION_SETTINGS = 1;
     static final int SECTION_THEME = 2;

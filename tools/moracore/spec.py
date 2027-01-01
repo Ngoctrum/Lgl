@@ -54,6 +54,22 @@ RECTS = {
     "INFO_TAB_ICON": (638, 342, 658, 362),
     "INFO_TAB_TEXT": (666, 336, 786, 368),
     "INFO_FOOTER": (624, 441, 986, 463),
+
+    # Login screen (same 1000 x 480 canvas, shown before the panel).
+    "LOGIN_HERO": (4, 4, 486, 476),
+    "LOGIN_CARD": (500, 44, 980, 436),
+    "LOGIN_BADGE": (516, 66, 556, 106),
+    "LOGIN_TITLE": (566, 64, 964, 98),
+    "LOGIN_SUB": (566, 98, 964, 122),
+    "LOGIN_USER": (532, 158, 948, 206),
+    "LOGIN_USER_ICON": (548, 170, 572, 194),
+    "LOGIN_KEY": (532, 220, 948, 268),
+    "LOGIN_KEY_ICON": (548, 232, 572, 256),
+    "LOGIN_REMEMBER": (534, 286, 840, 318),
+    "LOGIN_REMEMBER_TOGGLE": (902, 290, 948, 316),
+    "LOGIN_ERROR": (532, 322, 948, 340),
+    "LOGIN_BUTTON": (532, 346, 948, 398),
+    "LOGIN_FOOTER": (500, 446, 980, 470),
 }
 
 # Card tabs: (x0, y0, x1_top, x1_bottom, y1). The right edge slants outwards.

@@ -12,7 +12,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         >
-        <activity android:name="com.android.support.MainActivity"
+        <activity android:name=".MainActivity"
             android:theme="@style/MoraCoreTestTheme"
             android:exported="true">
             <intent-filter>
@@ -21,7 +21,7 @@
             </intent-filter>
         </activity>
         <service
-            android:name="com.android.support.Launcher"
+            android:name=".Launcher"
             android:enabled="true"
             android:exported="true"
             android:stopWithTask="true" />

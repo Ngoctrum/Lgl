@@ -2,8 +2,23 @@
 
 MoraCore is a visual redesign of the public [LGLTeam Android Mod Menu](https://github.com/LGLTeam/Android-Mod-Menu).
 The menu recreates the supplied landscape mock-up: avatar sidebar, status header, main feature card,
-large character card, advanced settings and information cards. Version 1.4.0 uses the supplied
-character artwork in the large card and for the floating icon.
+large character card, advanced settings and information cards.
+
+Version history: 1.4.0 used the supplied character artwork; 1.5.0 added a login screen and renamed
+the package from `com.android.support` to `com.mora.moramenu`.
+
+## Login screen
+
+When the menu first expands it shows `MoraLogin` (portrait hero + a form card) unless the user ticked
+"Ghi nhớ đăng nhập" before. The overlay window is `FLAG_NOT_FOCUSABLE` so it never steals game input;
+`Menu` clears that flag only while the login is shown so the fields get a keyboard, then restores it for
+the panel. Login is a local UI gate (it only checks both fields are filled; there is no auth server).
+"Đăng xuất" in **Cài Đặt** (native feature `-7`) returns to the login screen.
+
+## Package name
+
+`applicationId` and the Java package are `com.mora.moramenu`. The native JNI `FindClass` strings in
+`jni/Menu/Setup.cpp` and `jni/Menu/Jni.cpp` must match this path, or `RegisterNatives` fails at load.
 
 ![MoraCore preview](Docs/MoraCore-preview.png)
 
@@ -33,6 +48,8 @@ phones. The window now has an explicit size and the root is a `FrameLayout`.
 | Layout positions and text sizes | `tools/moracore/spec.py` |
 | Avatars | `tools/moracore/art/chibi.png`, `tools/moracore/art/portrait.png` |
 | Ping host (TCP connect time, header chip) | `PING_HOST` in `Menu.java` |
+| Login layout and backdrop | `LOGIN_*` in `tools/moracore/spec.py`, `build_login_bg` in `build_assets.py` |
+| Package name | `applicationId`/`namespace` in `app/build.gradle`, Java package, JNI `FindClass` strings |
 
 Feature names must not contain `_`. Available icons: crown, bolt, crosshair, eyeoff, star, rocket, tune,
 palette, sun, shield, version, author, status, home, settings, info, heart.
@@ -52,6 +69,7 @@ This regenerates `app/src/main/jni/Menu/MoraAssets.hpp`, `MoraSpec.java` and `Do
 - FPS counts UI frames while the menu is open. Ping measures a TCP connection to `1.1.1.1:443` every
   4 seconds while the menu is open; no data is sent.
 - Tap **Thoát** to minimize, hold it to close the menu.
+- Login remembers the account only when "Ghi nhớ đăng nhập" is on; otherwise it asks again next open.
 
 ## Credits and licenses
 

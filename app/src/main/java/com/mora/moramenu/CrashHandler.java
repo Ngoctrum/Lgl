@@ -1,4 +1,4 @@
-package com.android.support;
+package com.mora.moramenu;
 
 import android.content.Context;
 import android.content.pm.PackageInfo;

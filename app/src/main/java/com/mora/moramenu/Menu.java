@@ -1,6 +1,6 @@
 //Please don't replace listeners with lambda!
 
-package com.android.support;
+package com.mora.moramenu;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -60,7 +60,7 @@ import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
 import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
 import static android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS;
 
-public class Menu implements MoraPanel.Host {
+public class Menu implements MoraPanel.Host, MoraLogin.Host {
     public static final String TAG = "Mod_Menu"; //Tag for logcat
 
     //********** Appearance of the floating icon and legacy controls **********//
@@ -85,10 +85,11 @@ public class Menu implements MoraPanel.Host {
     FrameLayout rootFrame, mRootContainer;
     RelativeLayout mCollapsed;
     MoraPanel mExpanded;
+    MoraLogin mLogin;
     WindowManager mWindowManager;
     WindowManager.LayoutParams vmParams;
     ImageView startimage;
-    boolean stopChecking, overlayRequired;
+    boolean stopChecking, overlayRequired, loggedIn;
     Context getContext;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -142,8 +143,15 @@ public class Menu implements MoraPanel.Host {
         mExpanded.setPivotX(0f);
         mExpanded.setPivotY(0f);
 
+        mLogin = new MoraLogin(context, unitPx, this);
+        mLogin.setVisibility(View.GONE);
+        mLogin.setPivotX(0f);
+        mLogin.setPivotY(0f);
+        loggedIn = Preferences.with(context).readBoolean("mora_remember", false);
+
         mRootContainer.addView(mCollapsed, new FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT));
         mRootContainer.addView(mExpanded, new FrameLayout.LayoutParams(mExpanded.panelWidth(), mExpanded.panelHeight()));
+        mRootContainer.addView(mLogin, new FrameLayout.LayoutParams(mLogin.panelWidth(), mLogin.panelHeight()));
         mExpanded.populate(MoraPanel.SECTION_SETTINGS, SettingsList());
 
         Init(context, mExpanded.title, mExpanded.footer);
@@ -243,6 +251,7 @@ public class Menu implements MoraPanel.Host {
                         }
                         if (moved) {
                             mExpanded.setAlpha(panelAlpha * 0.6f);
+                            mLogin.setAlpha(panelAlpha * 0.6f);
                             mCollapsed.setAlpha(0.6f);
                             vmParams.x = initialX + (int) dx;
                             vmParams.y = initialY + (int) dy;
@@ -252,6 +261,7 @@ public class Menu implements MoraPanel.Host {
                     case MotionEvent.ACTION_UP:
                     case MotionEvent.ACTION_CANCEL:
                         mExpanded.setAlpha(panelAlpha);
+                        mLogin.setAlpha(panelAlpha);
                         mCollapsed.setAlpha(ICON_ALPHA);
                         if (expanded) {
                             panelX = vmParams.x;
@@ -299,9 +309,30 @@ public class Menu implements MoraPanel.Host {
         iconX = vmParams.x;
         iconY = vmParams.y;
         mCollapsed.setVisibility(View.GONE);
+        if (loggedIn) {
+            showPanelState();
+        } else {
+            showLoginState();
+        }
+        applyPanelGeometry(false);
+    }
+
+    /** Login visible, panel hidden, window focusable so the text fields get a keyboard. */
+    private void showLoginState() {
+        stopStats();
+        mExpanded.setVisibility(View.GONE);
+        mLogin.setVisibility(View.VISIBLE);
+        mLogin.setAlpha(panelAlpha);
+        setWindowFocusable(true);
+        mLogin.focusUser();
+    }
+
+    /** Panel visible, login hidden, window back to not-focusable so the game keeps input. */
+    private void showPanelState() {
+        mLogin.setVisibility(View.GONE);
         mExpanded.setVisibility(View.VISIBLE);
         mExpanded.setAlpha(panelAlpha);
-        applyPanelGeometry(false);
+        setWindowFocusable(false);
         startStats();
     }
 
@@ -311,9 +342,11 @@ public class Menu implements MoraPanel.Host {
         }
         expanded = false;
         stopStats();
+        setWindowFocusable(false);
         panelX = vmParams.x;
         panelY = vmParams.y;
         mExpanded.setVisibility(View.GONE);
+        mLogin.setVisibility(View.GONE);
         mCollapsed.setVisibility(View.VISIBLE);
         mCollapsed.setAlpha(iconAlpha);
         vmParams.width = WRAP_CONTENT;
@@ -321,6 +354,33 @@ public class Menu implements MoraPanel.Host {
         vmParams.x = iconX;
         vmParams.y = iconY;
         mWindowManager.updateViewLayout(rootFrame, vmParams);
+    }
+
+    private void logout() {
+        loggedIn = false;
+        Preferences prefs = Preferences.with(getContext);
+        prefs.writeBoolean("mora_remember", false);
+        prefs.writeString("mora_user", "");
+        if (expanded) {
+            showLoginState();
+            applyPanelGeometry(false);
+        }
+    }
+
+    @SuppressLint("WrongConstant")
+    private void setWindowFocusable(boolean focusable) {
+        if (mWindowManager == null || vmParams == null || rootFrame.getParent() == null) {
+            return;
+        }
+        int notFocusable = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        int updated = focusable ? (vmParams.flags & ~notFocusable) : (vmParams.flags | notFocusable);
+        if (updated != vmParams.flags) {
+            vmParams.flags = updated;
+            try {
+                mWindowManager.updateViewLayout(rootFrame, vmParams);
+            } catch (RuntimeException ignored) {
+            }
+        }
     }
 
     /** Sizes the window to the scaled panel and keeps the whole panel on screen. */
@@ -336,6 +396,8 @@ public class Menu implements MoraPanel.Host {
         float fit = Math.min(1f, Math.min(availableW / (float) panelW, availableH / (float) panelH)) * userScale;
         mExpanded.setScaleX(fit);
         mExpanded.setScaleY(fit);
+        mLogin.setScaleX(fit);
+        mLogin.setScaleY(fit);
         int width = Math.round(panelW * fit);
         int height = Math.round(panelH * fit);
         vmParams.width = width;
@@ -468,10 +530,36 @@ public class Menu implements MoraPanel.Host {
 
     @Override
     public void changeInt(String name, int num, int value) {
+        if (num == -7) { //Logout
+            logout();
+            return;
+        }
         if (num == -100) {
             stopChecking = true;
         }
         Preferences.changeFeatureInt(name, num, value);
+    }
+
+    // ------------------------------------------------------------------ MoraLogin.Host
+    @Override
+    public boolean remembered() {
+        return Preferences.with(getContext).readBoolean("mora_remember", false);
+    }
+
+    @Override
+    public String rememberedUser() {
+        return Preferences.with(getContext).readString("mora_user");
+    }
+
+    @Override
+    public void onLogin(String user, String key, boolean remember) {
+        loggedIn = true;
+        Preferences prefs = Preferences.with(getContext);
+        prefs.writeBoolean("mora_remember", remember);
+        prefs.writeString("mora_user", remember ? user : "");
+        showPanelState();
+        applyPanelGeometry(false);
+        Toast.makeText(getContext, "Xin chào, " + user + " \u2661", Toast.LENGTH_SHORT).show();
     }
 
     @Override

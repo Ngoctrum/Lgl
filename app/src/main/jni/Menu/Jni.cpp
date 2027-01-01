@@ -15,7 +15,7 @@
 #include "Includes/Logger.h"
 
 void Dialog(JNIEnv *env, jobject context, const char *title, const char *message, const char *openBtn, const char *closeBtn, int sec, const char *url) {
-    jclass dialogHelperClass = env->FindClass(OBFUSCATE("com/android/support/DialogHelper"));
+    jclass dialogHelperClass = env->FindClass(OBFUSCATE("com/mora/moramenu/DialogHelper"));
     jmethodID showMethod = env->GetStaticMethodID(dialogHelperClass, OBFUSCATE("showDialogWithLink"),
                                                   OBFUSCATE("(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;)V"));
 
@@ -64,7 +64,7 @@ void setText(JNIEnv *env, jobject obj, const char* text){
 void startService(JNIEnv *env, jobject ctx){
     jclass native_context = env->GetObjectClass(ctx);
     jclass intentClass = env->FindClass(OBFUSCATE("android/content/Intent"));
-    jclass actionString = env->FindClass(OBFUSCATE("com/android/support/Launcher"));
+    jclass actionString = env->FindClass(OBFUSCATE("com/mora/moramenu/Launcher"));
     jmethodID newIntent = env->GetMethodID(intentClass, OBFUSCATE("<init>"), OBFUSCATE("(Landroid/content/Context;Ljava/lang/Class;)V"));
     jobject intent = env->NewObject(intentClass,newIntent,ctx,actionString);
     jmethodID startActivityMethodId = env->GetMethodID(native_context, OBFUSCATE("startService"), OBFUSCATE("(Landroid/content/Intent;)Landroid/content/ComponentName;"));
