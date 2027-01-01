@@ -4,7 +4,7 @@
 #include <cstring>
 
 void Init(JNIEnv *env, jobject thiz, jobject ctx, jobject title, jobject subtitle) {
-    setText(env, title, OBFUSCATE("<b>MoraCore</b> Mod Menu <font color='#C084FC'>v1.5.0</font>"));
+    setText(env, title, OBFUSCATE("<b>MoraCore</b> Mod Menu <font color='#C084FC'>v1.6.0</font>"));
     setText(env, subtitle, OBFUSCATE("MoraCore - Stronger Together ♡"));
 }
 
@@ -47,6 +47,28 @@ jstring IconWebViewData(JNIEnv *env, jobject thiz) {
 
     //return env->NewStringUTF(OBFUSCATE_KEY("https://i.imgur.com/SujJ85j.gif", 'u'));
     return nullptr;
+}
+
+// ===================== KEY SYSTEM =====================
+// Leave the URL empty to accept the offline DemoKeys() below. To verify on a server, return your
+// HTTPS endpoint; the app POSTs {"key","device","app"} and expects {"valid":true/false,"message","expires"}.
+// A ready-to-host reference server is in the repo's server/ folder.
+jstring KeyApiUrl(JNIEnv *env, jobject thiz) {
+    return env->NewStringUTF(OBFUSCATE(""));
+}
+
+jobjectArray DemoKeys(JNIEnv *env, jobject thiz) {
+    const char *keys[] = {
+            OBFUSCATE("MORA-CORE-2026"),
+            OBFUSCATE("MORACORE-VIP"),
+            OBFUSCATE("FREE-TRIAL"),
+    };
+    int total = (sizeof keys / sizeof keys[0]);
+    jobjectArray ret = (jobjectArray) env->NewObjectArray(total, env->FindClass(OBFUSCATE("java/lang/String")),
+                                                          env->NewStringUTF(""));
+    for (int i = 0; i < total; i++)
+        env->SetObjectArrayElement(ret, i, env->NewStringUTF(keys[i]));
+    return ret;
 }
 
 jobjectArray SettingsList(JNIEnv *env, jobject activityObject) {

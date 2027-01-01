@@ -17,6 +17,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.text.Html;
 import android.text.InputFilter;
 import android.text.InputType;
@@ -48,9 +49,18 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.URL;
+import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
@@ -89,7 +99,7 @@ public class Menu implements MoraPanel.Host, MoraLogin.Host {
     WindowManager mWindowManager;
     WindowManager.LayoutParams vmParams;
     ImageView startimage;
-    boolean stopChecking, overlayRequired, loggedIn;
+    boolean stopChecking, overlayRequired, sessionUnlocked;
     Context getContext;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -115,6 +125,11 @@ public class Menu implements MoraPanel.Host, MoraLogin.Host {
     native boolean IsGameLibLoaded();
 
     native byte[] Asset(String name);
+
+    // Key system configuration (edit in jni/Menu/Menu.cpp).
+    native String KeyApiUrl();   // HTTPS endpoint, or empty to use the offline demo keys
+
+    native String[] DemoKeys();  // accepted keys when KeyApiUrl() is empty
 
     // Reference: https://www.androidhive.info/2016/11/android-floating-widget-like-facebook-chat-head/
     public Menu(Context context) {
@@ -147,7 +162,6 @@ public class Menu implements MoraPanel.Host, MoraLogin.Host {
         mLogin.setVisibility(View.GONE);
         mLogin.setPivotX(0f);
         mLogin.setPivotY(0f);
-        loggedIn = Preferences.with(context).readBoolean("mora_remember", false);
 
         mRootContainer.addView(mCollapsed, new FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT));
         mRootContainer.addView(mExpanded, new FrameLayout.LayoutParams(mExpanded.panelWidth(), mExpanded.panelHeight()));
@@ -309,12 +323,19 @@ public class Menu implements MoraPanel.Host, MoraLogin.Host {
         iconX = vmParams.x;
         iconY = vmParams.y;
         mCollapsed.setVisibility(View.GONE);
-        if (loggedIn) {
+        if (sessionUnlocked) {
             showPanelState();
+            applyPanelGeometry(false);
         } else {
             showLoginState();
+            applyPanelGeometry(false);
+            // Re-check a remembered key so revoked or expired keys are caught on each launch.
+            Preferences prefs = Preferences.with(getContext);
+            String savedKey = prefs.readString("mora_key");
+            if (prefs.readBoolean("mora_remember", false) && savedKey != null && !savedKey.isEmpty()) {
+                mLogin.autoSubmit(savedKey);
+            }
         }
-        applyPanelGeometry(false);
     }
 
     /** Login visible, panel hidden, window focusable so the text fields get a keyboard. */
@@ -324,7 +345,7 @@ public class Menu implements MoraPanel.Host, MoraLogin.Host {
         mLogin.setVisibility(View.VISIBLE);
         mLogin.setAlpha(panelAlpha);
         setWindowFocusable(true);
-        mLogin.focusUser();
+        mLogin.focusKey();
     }
 
     /** Panel visible, login hidden, window back to not-focusable so the game keeps input. */
@@ -357,10 +378,10 @@ public class Menu implements MoraPanel.Host, MoraLogin.Host {
     }
 
     private void logout() {
-        loggedIn = false;
+        sessionUnlocked = false;
         Preferences prefs = Preferences.with(getContext);
         prefs.writeBoolean("mora_remember", false);
-        prefs.writeString("mora_user", "");
+        prefs.writeString("mora_key", "");
         if (expanded) {
             showLoginState();
             applyPanelGeometry(false);
@@ -540,26 +561,148 @@ public class Menu implements MoraPanel.Host, MoraLogin.Host {
         Preferences.changeFeatureInt(name, num, value);
     }
 
-    // ------------------------------------------------------------------ MoraLogin.Host
+    // ------------------------------------------------------------------ MoraLogin.Host (key system)
     @Override
     public boolean remembered() {
         return Preferences.with(getContext).readBoolean("mora_remember", false);
     }
 
     @Override
-    public String rememberedUser() {
-        return Preferences.with(getContext).readString("mora_user");
+    public String rememberedKey() {
+        return Preferences.with(getContext).readString("mora_key");
     }
 
     @Override
-    public void onLogin(String user, String key, boolean remember) {
-        loggedIn = true;
-        Preferences prefs = Preferences.with(getContext);
-        prefs.writeBoolean("mora_remember", remember);
-        prefs.writeString("mora_user", remember ? user : "");
-        showPanelState();
-        applyPanelGeometry(false);
-        Toast.makeText(getContext, "Xin chào, " + user + " \u2661", Toast.LENGTH_SHORT).show();
+    public void verifyKey(final String key, final boolean remember, final MoraLogin.Result callback) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final KeyResult result = checkKeyBlocking(key);
+                handler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (result.valid) {
+                            sessionUnlocked = true;
+                            Preferences prefs = Preferences.with(getContext);
+                            prefs.writeBoolean("mora_remember", remember);
+                            prefs.writeString("mora_key", remember ? key : "");
+                            callback.onResult(true, result.message);
+                            showPanelState();
+                            applyPanelGeometry(false);
+                            Toast.makeText(getContext, result.message, Toast.LENGTH_SHORT).show();
+                        } else {
+                            callback.onResult(false, result.message);
+                        }
+                    }
+                });
+            }
+        }, "MoraCoreKey").start();
+    }
+
+    /** Result of a key check. */
+    private static final class KeyResult {
+        final boolean valid;
+        final String message;
+
+        KeyResult(boolean valid, String message) {
+            this.valid = valid;
+            this.message = message;
+        }
+    }
+
+    /**
+     * Verifies a key. With an HTTPS {@code KeyApiUrl()} it POSTs the key to that server and reads the
+     * reply; otherwise it checks the offline {@code DemoKeys()} list. Runs off the main thread.
+     */
+    private KeyResult checkKeyBlocking(String key) {
+        String url = safe(KeyApiUrl()).trim();
+        if (url.isEmpty()) {
+            return checkDemoKey(key);
+        }
+        if (!url.toLowerCase().startsWith("https://")) {
+            return new KeyResult(false, "URL máy chủ phải dùng HTTPS");
+        }
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setConnectTimeout(8000);
+            conn.setReadTimeout(8000);
+            conn.setRequestMethod("POST");
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            conn.setRequestProperty("Accept", "application/json");
+            JSONObject body = new JSONObject();
+            body.put("key", key);
+            body.put("device", deviceId());
+            body.put("app", "moracore");
+            OutputStream out = conn.getOutputStream();
+            out.write(body.toString().getBytes(Charset.forName("UTF-8")));
+            out.close();
+            int code = conn.getResponseCode();
+            InputStream in = (code >= 200 && code < 400) ? conn.getInputStream() : conn.getErrorStream();
+            String text = readAll(in);
+            JSONObject json = new JSONObject(text);
+            boolean valid = json.optBoolean("valid", false);
+            String message = json.optString("message", valid ? "Kích hoạt thành công" : "Key không hợp lệ");
+            String expires = json.optString("expires", "");
+            if (valid && !expires.isEmpty()) {
+                message = message + " (HSD: " + expires + ")";
+            }
+            return new KeyResult(valid, message);
+        } catch (Exception e) {
+            Log.w(TAG, "Key check failed", e);
+            return new KeyResult(false, "Không kết nối được máy chủ");
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
+        }
+    }
+
+    private KeyResult checkDemoKey(String key) {
+        String[] keys;
+        try {
+            keys = DemoKeys();
+        } catch (Throwable t) {
+            keys = null;
+        }
+        String trimmed = key.trim();
+        if (keys != null) {
+            for (String candidate : keys) {
+                if (candidate != null && candidate.trim().equalsIgnoreCase(trimmed)) {
+                    return new KeyResult(true, "Kích hoạt thành công (key demo)");
+                }
+            }
+        }
+        return new KeyResult(false, "Key không đúng");
+    }
+
+    @SuppressLint("HardwareIds")
+    private String deviceId() {
+        try {
+            String id = Settings.Secure.getString(getContext.getContentResolver(), Settings.Secure.ANDROID_ID);
+            return id == null ? "" : id;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static String readAll(InputStream in) throws IOException {
+        if (in == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        BufferedReader reader = new BufferedReader(new InputStreamReader(in, Charset.forName("UTF-8")));
+        String line;
+        while ((line = reader.readLine()) != null) {
+            sb.append(line);
+        }
+        reader.close();
+        return sb.toString();
+    }
+
+    private static String safe(String value) {
+        return value == null ? "" : value;
     }
 
     @Override

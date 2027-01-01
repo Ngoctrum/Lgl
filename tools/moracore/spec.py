@@ -55,20 +55,18 @@ RECTS = {
     "INFO_TAB_TEXT": (666, 336, 786, 368),
     "INFO_FOOTER": (624, 441, 986, 463),
 
-    # Login screen (same 1000 x 480 canvas, shown before the panel).
+    # Login screen (same 1000 x 480 canvas, shown before the panel). Key-only.
     "LOGIN_HERO": (4, 4, 486, 476),
     "LOGIN_CARD": (500, 44, 980, 436),
-    "LOGIN_BADGE": (516, 66, 556, 106),
-    "LOGIN_TITLE": (566, 64, 964, 98),
-    "LOGIN_SUB": (566, 98, 964, 122),
-    "LOGIN_USER": (532, 158, 948, 206),
-    "LOGIN_USER_ICON": (548, 170, 572, 194),
-    "LOGIN_KEY": (532, 220, 948, 268),
-    "LOGIN_KEY_ICON": (548, 232, 572, 256),
-    "LOGIN_REMEMBER": (534, 286, 840, 318),
-    "LOGIN_REMEMBER_TOGGLE": (902, 290, 948, 316),
-    "LOGIN_ERROR": (532, 322, 948, 340),
-    "LOGIN_BUTTON": (532, 346, 948, 398),
+    "LOGIN_BADGE": (516, 70, 556, 110),
+    "LOGIN_TITLE": (566, 68, 964, 104),
+    "LOGIN_SUB": (566, 104, 964, 128),
+    "LOGIN_KEY": (532, 182, 948, 234),
+    "LOGIN_KEY_ICON": (550, 196, 576, 220),
+    "LOGIN_REMEMBER": (534, 256, 840, 288),
+    "LOGIN_REMEMBER_TOGGLE": (902, 260, 948, 286),
+    "LOGIN_ERROR": (532, 300, 948, 320),
+    "LOGIN_BUTTON": (532, 330, 948, 390),
     "LOGIN_FOOTER": (500, 446, 980, 470),
 }
 

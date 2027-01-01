@@ -1,0 +1,5 @@
+{
+  "MORA-CORE-2026": { "expires": "2026-12-31", "device": null },
+  "MORACORE-VIP":   { "expires": null, "device": null },
+  "FREE-TRIAL":     { "expires": "2026-01-31", "device": null }
+}

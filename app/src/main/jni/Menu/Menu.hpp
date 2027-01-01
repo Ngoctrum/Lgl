@@ -15,6 +15,10 @@ jobjectArray SettingsList(JNIEnv *env, jobject activityObject);
 
 jbyteArray Asset(JNIEnv *env, jobject thiz, jstring name);
 
+jstring KeyApiUrl(JNIEnv *env, jobject thiz);
+
+jobjectArray DemoKeys(JNIEnv *env, jobject thiz);
+
 jobjectArray GetFeatureList(JNIEnv *env, jobject context);
 
 void Changes(JNIEnv *env, jclass clazz, jobject obj,

@@ -67,7 +67,7 @@ final class MoraPanel extends FrameLayout {
         void sizeChanged(float scale);
     }
 
-    static final String VERSION = "v1.5.0";
+    static final String VERSION = "v1.6.0";
     static final int SECTION_HOME = 0;
     static final int SECTION_SETTINGS = 1;
     static final int SECTION_THEME = 2;

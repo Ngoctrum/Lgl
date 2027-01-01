@@ -18,6 +18,10 @@ int RegisterMenu(JNIEnv *env) {
                                                    "()[Ljava/lang/String;"),                                                          reinterpret_cast<void *>(GetFeatureList)},
             {OBFUSCATE("Asset"),           OBFUSCATE(
                                                    "(Ljava/lang/String;)[B"),                                                         reinterpret_cast<void *>(Asset)},
+            {OBFUSCATE("KeyApiUrl"),       OBFUSCATE(
+                                                   "()Ljava/lang/String;"),                                                           reinterpret_cast<void *>(KeyApiUrl)},
+            {OBFUSCATE("DemoKeys"),        OBFUSCATE(
+                                                   "()[Ljava/lang/String;"),                                                          reinterpret_cast<void *>(DemoKeys)},
     };
 
     jclass clazz = env->FindClass(OBFUSCATE("com/mora/moramenu/Menu"));

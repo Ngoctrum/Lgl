@@ -15,6 +15,7 @@ import android.text.InputType;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
@@ -25,39 +26,47 @@ import android.widget.TextView;
 import java.util.HashMap;
 import java.util.Map;
 
+
 /**
- * MoraCore login screen, shown inside the same floating window before the panel. It is sized to
+ * MoraCore key-activation screen, shown inside the floating window before the panel. It is sized to
  * the full panel canvas ({@link MoraSpec}) so {@code Menu}'s window sizing and scaling apply
- * unchanged. The backdrop is the baked {@code login_bg}; the inputs are real views on top.
+ * unchanged. The backdrop is the baked {@code login_bg}; the key field and button are real views.
  *
- * This is a local UI gate: it checks only that both fields are filled. There is no auth server.
+ * The user enters a key; {@code Menu} verifies it (server over HTTPS, or an offline demo list) and
+ * reports back through {@link Result}. Unlocking the menu does not enable any game modification.
  */
 @SuppressLint("ViewConstructor")
 final class MoraLogin extends FrameLayout {
+
+    interface Result {
+        void onResult(boolean ok, String message);
+    }
 
     interface Host {
         byte[] asset(String name);
 
         boolean remembered();
 
-        String rememberedUser();
+        String rememberedKey();
 
-        void onLogin(String user, String key, boolean remember);
+        void verifyKey(String key, boolean remember, Result callback);
     }
 
     private static final int TEXT = 0xFFFFFFFF;
     private static final int TEXT_SOFT = 0xFFCDB4FF;
     private static final int TEXT_MUTED = 0xFFA092BA;
     private static final int ERROR = 0xFFFF6B8A;
+    private static final int OKGREEN = 0xFF42E89A;
     private static final int ACCENT = 0xFF8B3DF7;
 
     private final Host host;
     private final float unit;
     private final Map<String, Bitmap> bitmaps = new HashMap<>();
-    private final EditText userField;
     private final EditText keyField;
     private final TextView errorText;
+    private final TextView button;
     private boolean remember;
+    private boolean busy;
 
     MoraLogin(Context context, float unitPx, Host host) {
         super(context);
@@ -76,23 +85,26 @@ final class MoraLogin extends FrameLayout {
         addView(background, lp(0, 0, MoraSpec.CANVAS_W, MoraSpec.CANVAS_H));
 
         place(icon("shield", TEXT), MoraSpec.LOGIN_BADGE);
-        place(label("Đăng Nhập", 21, TEXT, Typeface.DEFAULT_BOLD, Gravity.CENTER_VERTICAL | Gravity.LEFT),
+        place(label("Kích Hoạt Key", 21, TEXT, Typeface.DEFAULT_BOLD, Gravity.CENTER_VERTICAL | Gravity.LEFT),
                 MoraSpec.LOGIN_TITLE);
-        place(label("Nhập tài khoản để mở khóa MoraCore", 12, TEXT_MUTED, Typeface.DEFAULT,
+        place(label("Nhập key để mở khóa MoraCore", 12, TEXT_MUTED, Typeface.DEFAULT,
                 Gravity.CENTER_VERTICAL | Gravity.LEFT), MoraSpec.LOGIN_SUB);
 
-        place(icon("author", TEXT_SOFT), MoraSpec.LOGIN_USER_ICON);
-        userField = field(context, "Tài khoản", false);
-        userField.setText(host.rememberedUser());
-        userField.setImeOptions(EditorInfo.IME_ACTION_NEXT);
-        place(userField, MoraSpec.LOGIN_USER);
-
         place(icon("version", TEXT_SOFT), MoraSpec.LOGIN_KEY_ICON);
-        keyField = field(context, "Mã đăng nhập", true);
+        keyField = new EditText(context);
+        keyField.setBackgroundColor(Color.TRANSPARENT);
+        keyField.setHint("Nhập key của bạn");
+        keyField.setHintTextColor(TEXT_MUTED);
+        keyField.setTextColor(TEXT);
+        keyField.setTextSize(TypedValue.COMPLEX_UNIT_PX, 13.5f * unit);
+        keyField.setSingleLine(true);
+        keyField.setPadding(u(52), 0, u(16), 0);
+        keyField.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
+        keyField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         keyField.setImeOptions(EditorInfo.IME_ACTION_DONE);
         keyField.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             @Override
-            public boolean onEditorAction(TextView v, int actionId, android.view.KeyEvent event) {
+            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
                 if (actionId == EditorInfo.IME_ACTION_DONE) {
                     submit();
                     return true;
@@ -102,9 +114,9 @@ final class MoraLogin extends FrameLayout {
         });
         place(keyField, MoraSpec.LOGIN_KEY);
 
-        place(label("Ghi nhớ đăng nhập", 12.5f, TEXT, medium(), Gravity.CENTER_VERTICAL | Gravity.LEFT),
+        place(label("Ghi nhớ key", 12.5f, TEXT, medium(), Gravity.CENTER_VERTICAL | Gravity.LEFT),
                 MoraSpec.LOGIN_REMEMBER);
-        final MoraPanel.MoraToggle toggle = new MoraPanel.MoraToggle(context, remember, ACCENT,
+        MoraPanel.MoraToggle toggle = new MoraPanel.MoraToggle(context, remember, ACCENT,
                 new MoraPanel.MoraToggle.Listener() {
                     @Override
                     public void onToggle(boolean checked) {
@@ -117,7 +129,7 @@ final class MoraLogin extends FrameLayout {
         errorText.setVisibility(INVISIBLE);
         place(errorText, MoraSpec.LOGIN_ERROR);
 
-        TextView button = label("ĐĂNG NHẬP", 14, TEXT, Typeface.DEFAULT_BOLD, Gravity.CENTER);
+        button = label("KÍCH HOẠT", 14, TEXT, Typeface.DEFAULT_BOLD, Gravity.CENTER);
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
             button.setLetterSpacing(0.08f);
         }
@@ -131,7 +143,7 @@ final class MoraLogin extends FrameLayout {
         });
         place(button, MoraSpec.LOGIN_BUTTON);
 
-        TextView footer = label("MoraCore - Stronger Together ♡", MoraSpec.TEXT_FOOTER, 0xFFB57CFF,
+        TextView footer = label("MoraCore - Stronger Together \u2661", MoraSpec.TEXT_FOOTER, 0xFFB57CFF,
                 Typeface.create(Typeface.DEFAULT, Typeface.BOLD_ITALIC), Gravity.CENTER);
         place(footer, MoraSpec.LOGIN_FOOTER);
     }
@@ -144,43 +156,56 @@ final class MoraLogin extends FrameLayout {
         return u(MoraSpec.CANVAS_H);
     }
 
-    void focusUser() {
-        EditText target = TextUtils.isEmpty(userField.getText()) ? userField : keyField;
-        target.requestFocus();
+    void focusKey() {
+        keyField.requestFocus();
+    }
+
+    /** Re-check a remembered key without the user retyping it. */
+    void autoSubmit(String key) {
+        keyField.setText(key);
+        submit();
     }
 
     private void submit() {
-        String user = userField.getText().toString().trim();
-        String key = keyField.getText().toString();
-        if (user.isEmpty() || key.isEmpty()) {
-            errorText.setText("Vui lòng nhập tài khoản và mã đăng nhập");
-            errorText.setVisibility(VISIBLE);
+        if (busy) {
             return;
         }
+        String key = keyField.getText().toString().trim();
+        if (key.isEmpty()) {
+            showError("Vui lòng nhập key");
+            return;
+        }
+        setBusy(true);
         errorText.setVisibility(INVISIBLE);
-        host.onLogin(user, key, remember);
+        host.verifyKey(key, remember, new Result() {
+            @Override
+            public void onResult(boolean ok, String message) {
+                setBusy(false);
+                if (ok) {
+                    errorText.setTextColor(OKGREEN);
+                    showError(message == null ? "Thành công" : message);
+                } else {
+                    errorText.setTextColor(ERROR);
+                    showError(message == null ? "Key không hợp lệ" : message);
+                }
+            }
+        });
+    }
+
+    private void setBusy(boolean value) {
+        busy = value;
+        button.setEnabled(!value);
+        button.setAlpha(value ? 0.7f : 1f);
+        button.setText(value ? "Đang kiểm tra..." : "KÍCH HOẠT");
+        keyField.setEnabled(!value);
+    }
+
+    private void showError(String message) {
+        errorText.setText(message);
+        errorText.setVisibility(VISIBLE);
     }
 
     // ------------------------------------------------------------------ helpers
-    private EditText field(Context context, String hint, boolean password) {
-        EditText edit = new EditText(context);
-        edit.setBackgroundColor(Color.TRANSPARENT);
-        edit.setHint(hint);
-        edit.setHintTextColor(TEXT_MUTED);
-        edit.setTextColor(TEXT);
-        edit.setTextSize(TypedValue.COMPLEX_UNIT_PX, 13 * unit);
-        edit.setSingleLine(true);
-        edit.setPadding(u(50), 0, u(16), 0);
-        edit.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
-        if (password) {
-            edit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-            edit.setTypeface(Typeface.DEFAULT);
-        } else {
-            edit.setInputType(InputType.TYPE_CLASS_TEXT);
-        }
-        return edit;
-    }
-
     private int u(float units) {
         return Math.round(units * unit);
     }
@@ -203,10 +228,10 @@ final class MoraLogin extends FrameLayout {
         view.setTextColor(color);
         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizeUnits * unit);
         view.setTypeface(typeface);
-        view.setGravity(gravity);
         view.setMaxLines(1);
         view.setHorizontallyScrolling(false);
         view.setEllipsize(TextUtils.TruncateAt.END);
+        view.setGravity(gravity);
         return view;
     }
 

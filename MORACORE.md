@@ -7,13 +7,22 @@ large character card, advanced settings and information cards.
 Version history: 1.4.0 used the supplied character artwork; 1.5.0 added a login screen and renamed
 the package from `com.android.support` to `com.mora.moramenu`.
 
-## Login screen
+## Key system (login)
 
-When the menu first expands it shows `MoraLogin` (portrait hero + a form card) unless the user ticked
-"Ghi nhớ đăng nhập" before. The overlay window is `FLAG_NOT_FOCUSABLE` so it never steals game input;
-`Menu` clears that flag only while the login is shown so the fields get a keyboard, then restores it for
-the panel. Login is a local UI gate (it only checks both fields are filled; there is no auth server).
-"Đăng xuất" in **Cài Đặt** (native feature `-7`) returns to the login screen.
+When the menu first expands it shows `MoraLogin` (portrait hero + a key card). The user types a key and
+taps **KÍCH HOẠT**; `Menu.verifyKey` checks it on a background thread and unlocks the panel only on a
+valid result.
+
+- If `KeyApiUrl()` (in `jni/Menu/Menu.cpp`) is an HTTPS URL, the key is POSTed to that server and the
+  JSON reply decides. A ready-to-host reference server is in `server/` (PHP + Cloudflare Worker).
+- If `KeyApiUrl()` is empty, the key is checked offline against the `DemoKeys()` list so it works before
+  you set up a server. Demo keys: `MORA-CORE-2026`, `MORACORE-VIP`, `FREE-TRIAL`.
+- "Ghi nhớ key" stores the key; on the next launch it is re-checked automatically (so revoked or expired
+  keys are caught). "Đăng xuất" in **Cài Đặt** (native feature `-7`) clears it and returns to the key screen.
+
+The overlay window is `FLAG_NOT_FOCUSABLE` so it never steals game input; `Menu` clears that flag only
+while the key screen is shown so the field gets a keyboard, then restores it for the panel. Unlocking the
+menu does not enable any game modification.
 
 ## Package name
 
@@ -49,6 +58,7 @@ phones. The window now has an explicit size and the root is a `FrameLayout`.
 | Avatars | `tools/moracore/art/chibi.png`, `tools/moracore/art/portrait.png` |
 | Ping host (TCP connect time, header chip) | `PING_HOST` in `Menu.java` |
 | Login layout and backdrop | `LOGIN_*` in `tools/moracore/spec.py`, `build_login_bg` in `build_assets.py` |
+| Key server URL / demo keys | `KeyApiUrl()` and `DemoKeys()` in `jni/Menu/Menu.cpp`; server in `server/` |
 | Package name | `applicationId`/`namespace` in `app/build.gradle`, Java package, JNI `FindClass` strings |
 
 Feature names must not contain `_`. Available icons: crown, bolt, crosshair, eyeoff, star, rocket, tune,
