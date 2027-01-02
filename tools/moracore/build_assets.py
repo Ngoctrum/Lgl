@@ -696,7 +696,7 @@ def build_preview(background: Image.Image, icon_images: dict[str, Image.Image], 
     put_text("Enjoy your game! ♡", rx["SIDE_FOOTER_SUB"], v["TEXT_SIDE_SUB"], (170, 156, 196), "Regular")
 
     put_icon("star", rx["HEADER_STAR"], PURPLE)
-    put_text("MoraCore Mod Menu v1.6.0", rx["HEADER_TITLE"], v["TEXT_HEADER"], (255, 255, 255), "Bold")
+    put_text("MoraCore Mod Menu v1.7.0", rx["HEADER_TITLE"], v["TEXT_HEADER"], (255, 255, 255), "Bold")
     x0, y0, x1, y1 = box(rx["FPS_DOT"], scale)
     draw.ellipse((x0, y0, x1, y1), fill=(66, 232, 154))
     put_text("FPS: 60", rx["FPS_TEXT"], v["TEXT_CHIP"], (232, 222, 250), "SemiBold")
@@ -747,7 +747,7 @@ def build_preview(background: Image.Image, icon_images: dict[str, Image.Image], 
 
     put_icon("shield", rx["INFO_TAB_ICON"], (255, 255, 255))
     put_text("Thông Tin", rx["INFO_TAB_TEXT"], v["TEXT_TAB"], (255, 255, 255), "Bold")
-    rows = [("version", "Phiên bản:", "v1.6.0"), ("author", "Tác giả:", "MoraCore Team"),
+    rows = [("version", "Phiên bản:", "v1.7.0"), ("author", "Tác giả:", "MoraCore Team"),
             ("status", "Trạng thái:", "● Đã sẵn sàng")]
     for i, (icon, label, value) in enumerate(rows):
         ry = v["INFO_ROW_Y0"] + i * v["INFO_ROW_H"]

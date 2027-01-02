@@ -95,3 +95,6 @@ tools/moracore/fonts/
 
 # Python caches
 __pycache__/
+
+# Key server writes registered devices here at runtime
+server/devices.json

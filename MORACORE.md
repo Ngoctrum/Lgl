@@ -20,6 +20,15 @@ valid result.
 - "Ghi nhớ key" stores the key; on the next launch it is re-checked automatically (so revoked or expired
   keys are caught). "Đăng xuất" in **Cài Đặt** (native feature `-7`) clears it and returns to the key screen.
 
+### Device limit (HWID)
+
+The app sends the device id (`ANDROID_ID`) with every check and shows it on the key screen (tap to copy).
+The server binds each key to at most `limit` devices: it registers a device on first use and refuses the
+key once the limit is reached (`"Key đã đủ số thiết bị"`). Configure `limit` per key in `server/keys.json`
+(0 or missing = unlimited); free a slot by removing that key from `server/devices.json`. The device-limit
+logic was verified against `server/worker.js` (same algorithm as `check.php`); the offline demo keys have
+no limit.
+
 The overlay window is `FLAG_NOT_FOCUSABLE` so it never steals game input; `Menu` clears that flag only
 while the key screen is shown so the field gets a keyboard, then restores it for the panel. Unlocking the
 menu does not enable any game modification.

@@ -5,6 +5,8 @@ package com.mora.moramenu;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.res.ColorStateList;
@@ -678,12 +680,25 @@ public class Menu implements MoraPanel.Host, MoraLogin.Host {
     }
 
     @SuppressLint("HardwareIds")
-    private String deviceId() {
+    @Override
+    public String deviceId() {
         try {
             String id = Settings.Secure.getString(getContext.getContentResolver(), Settings.Secure.ANDROID_ID);
             return id == null ? "" : id;
         } catch (Exception e) {
             return "";
+        }
+    }
+
+    @Override
+    public void copyText(String label, String text) {
+        try {
+            ClipboardManager clipboard = (ClipboardManager) getContext.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard != null) {
+                clipboard.setPrimaryClip(ClipData.newPlainText(label, text));
+                Toast.makeText(getContext, "Đã sao chép " + label, Toast.LENGTH_SHORT).show();
+            }
+        } catch (Exception ignored) {
         }
     }
 

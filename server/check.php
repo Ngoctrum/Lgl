@@ -1,7 +1,11 @@
 <?php
-// MoraCore key check (reference). PHP 7.4+. Serve over HTTPS.
-// Request:  POST JSON { "key": "...", "device": "...", "app": "moracore" }
+// MoraCore key check with device limit (reference). PHP 7.4+. Serve over HTTPS.
+// Request:  POST JSON { "key": "...", "device": "<hwid>", "app": "moracore" }
 // Response: JSON      { "valid": bool, "message": "...", "expires": "YYYY-MM-DD" }
+//
+// keys.json    (config, you edit):  { "KEY": { "limit": 2, "expires": "YYYY-MM-DD"|null } }
+//   limit: max devices for that key (0 or missing = unlimited).
+// devices.json (state, written by this script): { "KEY": ["hwid1","hwid2"] }
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -15,8 +19,7 @@ function reply(bool $valid, string $message, string $expires = ''): void
     exit;
 }
 
-$raw = file_get_contents('php://input');
-$req = json_decode($raw, true);
+$req = json_decode(file_get_contents('php://input'), true);
 if (!is_array($req) || !isset($req['key'])) {
     http_response_code(400);
     reply(false, 'Yêu cầu không hợp lệ');
@@ -25,36 +28,77 @@ if (!is_array($req) || !isset($req['key'])) {
 $key = trim((string)$req['key']);
 $device = isset($req['device']) ? trim((string)$req['device']) : '';
 
-// Load keys. Format per key: { "expires": "YYYY-MM-DD"|null, "device": "<hwid>"|null }
 $keys = json_decode(@file_get_contents(__DIR__ . '/keys.json'), true);
 if (!is_array($keys)) {
     http_response_code(500);
     reply(false, 'Lỗi máy chủ');
 }
 
-// Case-insensitive lookup without leaking which keys exist via timing where it matters.
-$match = null;
-foreach ($keys as $name => $info) {
-    if (strcasecmp($name, $key) === 0) {
-        $match = is_array($info) ? $info : [];
+// Find the key (case-insensitive) and its canonical name.
+$name = null;
+$info = null;
+foreach ($keys as $k => $v) {
+    if (strcasecmp($k, $key) === 0) {
+        $name = $k;
+        $info = is_array($v) ? $v : [];
         break;
     }
 }
-
-if ($match === null) {
+if ($name === null) {
     reply(false, 'Key không tồn tại');
 }
 
-if (!empty($match['expires'])) {
-    $deadline = strtotime($match['expires'] . ' 23:59:59');
+if (!empty($info['expires'])) {
+    $deadline = strtotime($info['expires'] . ' 23:59:59');
     if ($deadline !== false && time() > $deadline) {
         reply(false, 'Key đã hết hạn');
     }
 }
 
-// Optional device lock: if the key pins a device, it must match.
-if (!empty($match['device']) && $device !== '' && !hash_equals((string)$match['device'], $device)) {
-    reply(false, 'Key đã dùng trên thiết bị khác');
+$limit = isset($info['limit']) ? (int)$info['limit'] : 0; // 0 = unlimited
+$expires = isset($info['expires']) ? (string)$info['expires'] : '';
+
+if ($limit <= 0) {
+    reply(true, 'Kích hoạt thành công', $expires);
 }
 
-reply(true, 'Kích hoạt thành công', isset($match['expires']) ? (string)$match['expires'] : '');
+if ($device === '') {
+    reply(false, 'Thiếu mã thiết bị');
+}
+
+// Register the device under a lock so concurrent requests can't exceed the limit.
+$path = __DIR__ . '/devices.json';
+$fp = fopen($path, 'c+');
+if ($fp === false) {
+    http_response_code(500);
+    reply(false, 'Lỗi máy chủ');
+}
+flock($fp, LOCK_EX);
+$state = json_decode(stream_get_contents($fp), true);
+if (!is_array($state)) {
+    $state = [];
+}
+$list = isset($state[$name]) && is_array($state[$name]) ? $state[$name] : [];
+
+if (in_array($device, $list, true)) {
+    flock($fp, LOCK_UN);
+    fclose($fp);
+    reply(true, 'Kích hoạt thành công', $expires);
+}
+
+if (count($list) >= $limit) {
+    flock($fp, LOCK_UN);
+    fclose($fp);
+    reply(false, 'Key đã đủ số thiết bị (' . $limit . ')');
+}
+
+$list[] = $device;
+$state[$name] = $list;
+rewind($fp);
+ftruncate($fp, 0);
+fwrite($fp, json_encode($state, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+fflush($fp);
+flock($fp, LOCK_UN);
+fclose($fp);
+
+reply(true, 'Kích hoạt thành công (' . count($list) . '/' . $limit . ' thiết bị)', $expires);

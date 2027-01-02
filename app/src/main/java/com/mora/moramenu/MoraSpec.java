@@ -56,6 +56,7 @@ final class MoraSpec {
     static final float[] LOGIN_REMEMBER_TOGGLE = {902f, 260f, 948f, 286f};
     static final float[] LOGIN_ERROR = {532f, 300f, 948f, 320f};
     static final float[] LOGIN_BUTTON = {532f, 330f, 948f, 390f};
+    static final float[] LOGIN_HWID = {532f, 400f, 948f, 424f};
     static final float[] LOGIN_FOOTER = {500f, 446f, 980f, 470f};
     static final float[] FEATURES_TAB = {244f, 66f, 448f, 470f, 100f};
     static final float[] ADV_TAB = {244f, 336f, 452f, 474f, 368f};

@@ -49,6 +49,10 @@ final class MoraLogin extends FrameLayout {
 
         String rememberedKey();
 
+        String deviceId();
+
+        void copyText(String label, String text);
+
         void verifyKey(String key, boolean remember, Result callback);
     }
 
@@ -142,6 +146,20 @@ final class MoraLogin extends FrameLayout {
             }
         });
         place(button, MoraSpec.LOGIN_BUTTON);
+
+        final String hwid = host.deviceId();
+        TextView hwidLine = label(hwid.isEmpty() ? "HWID: (không xác định)"
+                : "HWID: " + hwid + "   ·   chạm để sao chép", 9.5f, TEXT_MUTED, Typeface.DEFAULT,
+                Gravity.CENTER_VERTICAL | Gravity.LEFT);
+        if (!hwid.isEmpty()) {
+            hwidLine.setOnClickListener(new OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    host.copyText("HWID", hwid);
+                }
+            });
+        }
+        place(hwidLine, MoraSpec.LOGIN_HWID);
 
         TextView footer = label("MoraCore - Stronger Together \u2661", MoraSpec.TEXT_FOOTER, 0xFFB57CFF,
                 Typeface.create(Typeface.DEFAULT, Typeface.BOLD_ITALIC), Gravity.CENTER);

@@ -1,13 +1,15 @@
-// MoraCore key check — Cloudflare Worker (reference). Serves HTTPS automatically.
-// Request:  POST JSON { "key": "...", "device": "...", "app": "moracore" }
+// MoraCore key check with device limit — Cloudflare Worker (reference). HTTPS automatic.
+// Request:  POST JSON { "key": "...", "device": "<hwid>", "app": "moracore" }
 // Response: JSON      { "valid": bool, "message": "...", "expires": "YYYY-MM-DD" }
 //
-// Keys: edit the KEYS map below, or move them to a KV namespace bound as `env.KEYS`.
+// Device tracking needs a KV namespace bound as MORA_KV (stores dev:<KEY> -> ["hwid", ...]).
+// In the dashboard: Workers > your worker > Settings > Variables > KV namespace bindings.
+// KEYS below is the config: limit (0 = unlimited) and optional expires.
 
 const KEYS = {
-  "MORA-CORE-2026": { expires: "2026-12-31", device: null },
-  "MORACORE-VIP": { expires: null, device: null },
-  "FREE-TRIAL": { expires: "2026-01-31", device: null },
+  "MORA-CORE-2026": { limit: 1, expires: null },
+  "MORACORE-VIP": { limit: 3, expires: null },
+  "FREE-TRIAL": { limit: 1, expires: "2030-12-31" },
 };
 
 function reply(valid, message, expires) {
@@ -19,10 +21,8 @@ function reply(valid, message, expires) {
 }
 
 export default {
-  async fetch(request) {
-    if (request.method !== "POST") {
-      return reply(false, "Yêu cầu không hợp lệ");
-    }
+  async fetch(request, env) {
+    if (request.method !== "POST") return reply(false, "Yêu cầu không hợp lệ");
     let req;
     try {
       req = await request.json();
@@ -40,9 +40,24 @@ export default {
       const deadline = Date.parse(info.expires + "T23:59:59");
       if (!isNaN(deadline) && Date.now() > deadline) return reply(false, "Key đã hết hạn");
     }
-    if (info.device && device && info.device !== device) {
-      return reply(false, "Key đã dùng trên thiết bị khác");
+
+    const limit = info.limit | 0;
+    if (limit <= 0) return reply(true, "Kích hoạt thành công", info.expires || undefined);
+    if (!device) return reply(false, "Thiếu mã thiết bị");
+
+    // Without a KV binding we cannot track devices; fail safe.
+    if (!env || !env.MORA_KV) return reply(false, "Chưa cấu hình KV cho giới hạn thiết bị");
+
+    const kvKey = "dev:" + name;
+    const list = JSON.parse((await env.MORA_KV.get(kvKey)) || "[]");
+    if (list.includes(device)) {
+      return reply(true, "Kích hoạt thành công", info.expires || undefined);
     }
-    return reply(true, "Kích hoạt thành công", info.expires || undefined);
+    if (list.length >= limit) {
+      return reply(false, "Key đã đủ số thiết bị (" + limit + ")");
+    }
+    list.push(device);
+    await env.MORA_KV.put(kvKey, JSON.stringify(list));
+    return reply(true, "Kích hoạt thành công (" + list.length + "/" + limit + " thiết bị)", info.expires || undefined);
   },
 };
