@@ -16,9 +16,15 @@ int RegisterMenu(JNIEnv *env) {
                                                    "()[Ljava/lang/String;"),                                                          reinterpret_cast<void *>(SettingsList)},
             {OBFUSCATE("GetFeatureList"),  OBFUSCATE(
                                                    "()[Ljava/lang/String;"),                                                          reinterpret_cast<void *>(GetFeatureList)},
+            {OBFUSCATE("Asset"),           OBFUSCATE(
+                                                   "(Ljava/lang/String;)[B"),                                                         reinterpret_cast<void *>(Asset)},
+            {OBFUSCATE("KeyApiUrl"),       OBFUSCATE(
+                                                   "()Ljava/lang/String;"),                                                           reinterpret_cast<void *>(KeyApiUrl)},
+            {OBFUSCATE("DemoKeys"),        OBFUSCATE(
+                                                   "()[Ljava/lang/String;"),                                                          reinterpret_cast<void *>(DemoKeys)},
     };
 
-    jclass clazz = env->FindClass(OBFUSCATE("com/android/support/Menu"));
+    jclass clazz = env->FindClass(OBFUSCATE("com/mora/moramenu/Menu"));
     if (!clazz)
         return JNI_ERR;
     if (env->RegisterNatives(clazz, methods, sizeof(methods) / sizeof(methods[0])) != 0)
@@ -30,7 +36,7 @@ int RegisterPreferences(JNIEnv *env) {
     JNINativeMethod methods[] = {
             {OBFUSCATE("Changes"), OBFUSCATE("(Landroid/content/Context;ILjava/lang/String;IJZLjava/lang/String;)V"), reinterpret_cast<void *>(Changes)},
     };
-    jclass clazz = env->FindClass(OBFUSCATE("com/android/support/Preferences"));
+    jclass clazz = env->FindClass(OBFUSCATE("com/mora/moramenu/Preferences"));
     if (!clazz)
         return JNI_ERR;
     if (env->RegisterNatives(clazz, methods, sizeof(methods) / sizeof(methods[0])) != 0)
@@ -43,7 +49,7 @@ int RegisterMain(JNIEnv *env) {
             {OBFUSCATE("CheckOverlayPermission"), OBFUSCATE("(Landroid/content/Context;)V"),
              reinterpret_cast<void *>(CheckOverlayPermission)},
     };
-    jclass clazz = env->FindClass(OBFUSCATE("com/android/support/Main"));
+    jclass clazz = env->FindClass(OBFUSCATE("com/mora/moramenu/Main"));
     if (!clazz)
         return JNI_ERR;
     if (env->RegisterNatives(clazz, methods, sizeof(methods) / sizeof(methods[0])) != 0)

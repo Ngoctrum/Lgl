@@ -1,0 +1,5 @@
+{
+  "MORA-CORE-2026": { "limit": 1, "expires": null },
+  "MORACORE-VIP":   { "limit": 3, "expires": null },
+  "FREE-TRIAL":     { "limit": 1, "expires": "2030-12-31" }
+}

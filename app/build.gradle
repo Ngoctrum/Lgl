@@ -3,7 +3,7 @@ apply plugin: 'com.android.application'
 android {
     compileSdkVersion 36
     defaultConfig {
-        applicationId "com.android.support"
+        applicationId "com.mora.moramenu"
         minSdkVersion 21
         targetSdkVersion 36
         versionCode 1
@@ -31,7 +31,7 @@ android {
             path file('src/main/jni/Android.mk')
         }
     }
-    namespace 'com.android.support'
+    namespace 'com.mora.moramenu'
 }
 
 //dependencies must be placed below 'android' brackets to get it work on AIDE

@@ -1,28 +1,29 @@
 #include "Includes/obfuscate.h"
 #include "Menu/Menu.hpp"
+#include "Menu/MoraAssets.hpp"
+#include <cstring>
 
 void Init(JNIEnv *env, jobject thiz, jobject ctx, jobject title, jobject subtitle) {
-    //Set sub title
-    setText(env, title, OBFUSCATE("<b>Modded by (yourname)</b>"));
+    setText(env, title, OBFUSCATE("<b>MoraCore</b> Mod Menu <font color='#C084FC'>v1.7.0</font>"));
+    setText(env, subtitle, OBFUSCATE("MoraCore - Stronger Together ♡"));
+}
 
-    //Set sub title
-    setText(env, subtitle, OBFUSCATE("<b><marquee><p style=\"font-size:30\">"
-                                     "<p style=\"color:green;\">Modded by LGL</p> | "
-                                     "https://github.com/LGLTeam | Lorem Ipsum is simply dummy text of the printing and typesetting</p>"
-                                     "</marquee></b>"));
-
-    //Dialog Example
-    Dialog(env,
-           ctx,
-           OBFUSCATE("Welcome to your mod menu"),
-           OBFUSCATE("Thanks for the installation and call to action"),
-           OBFUSCATE("Visit"), // set nullptr if btn-link is not needed
-           OBFUSCATE("Close"),
-           3, // set 0 if auto-close is not needed
-           OBFUSCATE("https://github.com/LGLTeam")); // set nullptr if btn-link is not needed
-
-    //Toast Example
-    Toast(env, ctx, OBFUSCATE("Modded by YOU"), ToastLength::LENGTH_LONG);
+// Images used by the Java UI are embedded in the library (see tools/moracore/build_assets.py)
+// so the menu keeps working when the dex and .so are injected into another APK.
+jbyteArray Asset(JNIEnv *env, jobject thiz, jstring name) {
+    if (name == nullptr) return nullptr;
+    const char *key = env->GetStringUTFChars(name, nullptr);
+    jbyteArray result = nullptr;
+    for (const MoraAsset &asset : kMoraAssets) {
+        if (strcmp(asset.name, key) == 0) {
+            result = env->NewByteArray(static_cast<jsize>(asset.size));
+            env->SetByteArrayRegion(result, 0, static_cast<jsize>(asset.size),
+                                    reinterpret_cast<const jbyte *>(asset.data));
+            break;
+        }
+    }
+    env->ReleaseStringUTFChars(name, key);
+    return result;
 }
 
 jstring Icon(JNIEnv *env, jobject thiz) {
@@ -48,15 +49,37 @@ jstring IconWebViewData(JNIEnv *env, jobject thiz) {
     return nullptr;
 }
 
+// ===================== KEY SYSTEM =====================
+// Leave the URL empty to accept the offline DemoKeys() below. To verify on a server, return your
+// HTTPS endpoint; the app POSTs {"key","device","app"} and expects {"valid":true/false,"message","expires"}.
+// A ready-to-host reference server is in the repo's server/ folder.
+jstring KeyApiUrl(JNIEnv *env, jobject thiz) {
+    return env->NewStringUTF(OBFUSCATE(""));
+}
+
+jobjectArray DemoKeys(JNIEnv *env, jobject thiz) {
+    const char *keys[] = {
+            OBFUSCATE("MORA-CORE-2026"),
+            OBFUSCATE("MORACORE-VIP"),
+            OBFUSCATE("FREE-TRIAL"),
+    };
+    int total = (sizeof keys / sizeof keys[0]);
+    jobjectArray ret = (jobjectArray) env->NewObjectArray(total, env->FindClass(OBFUSCATE("java/lang/String")),
+                                                          env->NewStringUTF(""));
+    for (int i = 0; i < total; i++)
+        env->SetObjectArrayElement(ret, i, env->NewStringUTF(keys[i]));
+    return ret;
+}
+
 jobjectArray SettingsList(JNIEnv *env, jobject activityObject) {
     jobjectArray ret;
 
     const char *features[] = {
-            OBFUSCATE("Category_Settings"),
-            OBFUSCATE("-1_Toggle_Save feature preferences"), //-1 is checked on Preferences.java
-            OBFUSCATE("-3_Toggle_Auto size vertically"),
-            OBFUSCATE("Category_Menu"),
-            OBFUSCATE("-6_Button_<font color='red'>Close settings</font>"),
+            OBFUSCATE("Category_Cài đặt menu"),
+            OBFUSCATE("-1_Toggle_Lưu tùy chọn|Khôi phục thiết lập khi mở lại|version"),
+            OBFUSCATE("-6_Button_Quay lại trang chủ|Về danh sách tính năng chính|home"),
+            OBFUSCATE("Category_Tài khoản"),
+            OBFUSCATE("-7_Button_Đăng xuất|Thoát tài khoản hiện tại|exit"),
     };
 
     int Total_Feature = (sizeof features /

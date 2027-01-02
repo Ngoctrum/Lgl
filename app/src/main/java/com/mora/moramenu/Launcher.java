@@ -1,8 +1,9 @@
-package com.android.support;
+package com.mora.moramenu;
 
 import android.app.ActivityManager;
 import android.app.Service;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Handler;
 import android.os.IBinder;
 import android.view.View;
@@ -28,6 +29,14 @@ public class Launcher extends Service {
                 handler.postDelayed(this, 1000);
             }
         });
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (menu != null) {
+            menu.onConfigurationChanged();
+        }
     }
 
     @Override

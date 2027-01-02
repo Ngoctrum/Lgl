@@ -86,3 +86,15 @@ lint/tmp/
 
 # Android Profiling
 *.hprof
+
+# Local agent build cache
+.gradle-home/
+
+# MoraCore asset builder downloads fonts on demand
+tools/moracore/fonts/
+
+# Python caches
+__pycache__/
+
+# Key server writes registered devices here at runtime
+server/devices.json
